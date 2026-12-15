@@ -1,0 +1,603 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administration · Carte</title>
+<style>
+:root{--bg:#EEF1EC;--sf:#FFFFFF;--card:#FFFFFF;--ink:#14211B;--mute:#61726A;--line:#DCE3DC;--acc:#A9822F;--onacc:#fff;--deep:#12261F;--good:#2E8B57;--warn:#D98E04;--bad:#C0392B}
+@media (prefers-color-scheme:dark){:root{--bg:#0C1713;--sf:#14241E;--card:#14241E;--ink:#ECE8DA;--mute:#9DB0A6;--line:#24403A;--acc:#D0AE72;--onacc:#1A1306;--deep:#091410}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.top{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--deep);color:#EDE6D3}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--acc)}
+.logo svg{width:20px;height:20px;fill:none;stroke:var(--onacc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo.big{width:56px;height:56px;border-radius:16px;margin-bottom:10px}.logo.big svg{width:30px;height:30px}
+.ttl{display:flex;flex-direction:column;line-height:1.15;flex:1}.ttl small{opacity:.7;font-size:.75rem}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+button{cursor:pointer;transition:border-color .15s,transform .05s}button:hover{border-color:var(--acc)}button:active{transform:scale(.98)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+button.wide{width:100%;padding:13px}
+button.ic{padding:6px 10px;color:var(--mute)}button.ic:hover{color:var(--bad);border-color:var(--bad)}
+.top .ghost{background:transparent;border:1px solid rgba(255,255,255,.3);color:#EDE6D3;padding:6px 12px}
+.tabs{position:sticky;top:56px;z-index:15;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tab{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:72px;padding:8px 10px;border:0;background:transparent;color:var(--mute);font-size:.78rem}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.14)}.tab.on svg{stroke:var(--acc)}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h1{font-weight:600;font-size:1.5rem;margin:0 0 4px}h2{font-weight:600;font-size:1.15rem;margin:14px 0 6px}.cd>h2:first-child{margin-top:0}
+small,.mute{color:var(--mute);font-size:.9rem}.msg{color:var(--acc);min-height:1.4em}
+label{display:grid;gap:4px;margin:10px 0;font-size:.9rem;color:var(--mute)}
+input,textarea,select{width:100%}input[type=checkbox]{width:auto}input[type=color]{height:44px;padding:2px}
+.lg{min-height:100vh;display:grid;place-items:center;padding:16px}.lg .cd{width:100%;max-width:400px;padding:26px}
+.tb{display:flex;gap:8px;margin-bottom:10px}.tb input{flex:1}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.nm{font-weight:500}
+.cr{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}.cr:hover{background:var(--bg)}.cr .gr{flex:1;display:flex;flex-direction:column}.cr small{font-size:.8rem}.cr .ch{color:var(--mute);font-size:1.4rem}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}.tag{font-style:normal;font-size:.72rem;background:var(--bad);color:#fff;border-radius:999px;padding:1px 8px}
+.sg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.sg button{padding:7px 14px;border-radius:999px;font-size:.9rem}.sg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw2{display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:0;color:var(--ink);font-size:.95rem;cursor:pointer}
+.sw2 input{position:absolute;opacity:0;width:0;height:0}
+.sw2 i{position:relative;width:44px;height:26px;border-radius:999px;background:var(--line);transition:.2s;flex:none}
+.sw2 i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.sw2 input:checked+i{background:var(--good)}.sw2 input:checked+i::after{transform:translateX(18px)}
+.sw2 input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.sw2.big{font-size:1.15rem;font-weight:600}.sw2.big i{width:56px;height:32px}.sw2.big i::after{width:26px;height:26px}.sw2.big input:checked+i::after{transform:translateX(24px)}
+.bar-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.grow{flex:1}
+.kan{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.col h2{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.bd{background:var(--ink);color:var(--bg);border-radius:999px;font-size:.8rem;padding:1px 10px}
+.oc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--sc);border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.st-new{--sc:var(--acc)}.st-prep{--sc:var(--warn)}.st-ready{--sc:var(--good)}
+.oc .who{font-size:1.3rem;font-weight:700;line-height:1.2}.oc .what{font-size:1.05rem}.oc .ago{font-size:.85rem;color:var(--mute)}.oc.late .ago{color:var(--bad);font-weight:700}
+.oc .acts{display:flex;gap:8px;margin-top:10px}.oc .acts .p{flex:1;padding:14px;font-size:1.05rem}
+.empty{padding:6px 2px}
+.lk{display:grid;grid-template-columns:minmax(90px,170px) 1fr 40px;gap:10px;align-items:center;padding:6px 0}.lk b{text-align:right}
+.bar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+details.cd summary{cursor:pointer;font-weight:600}
+.ck{display:flex!important;align-items:center;gap:8px;font-weight:400}.ck input{width:auto!important;margin:0}.sk{max-height:340px;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:12px}.srow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}.srow.on{background:rgba(169,130,47,.10)}.srow .ck{flex:1;min-width:0;margin:0}.srow small{color:var(--mute);font-size:.8rem}.sx{padding:4px 12px;font-size:.82rem;border-radius:999px}.sx.bad{background:var(--bad);border-color:var(--bad);color:#fff}.sf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.sf select{padding:8px 6px;font-size:.85rem}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.tg1{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink);background:var(--bg)}
+.pcard>div:first-child{min-width:0;flex:1}.pcard>div:first-child>div:first-child{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+details.sec>summary{display:flex;justify-content:space-between;align-items:center;font-size:1.15rem;list-style:none}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:"▾";font-size:1rem;color:var(--mute);transition:transform .2s}details.sec:not([open])>summary::after{transform:rotate(-90deg)}details.sec[open]>summary{margin-bottom:10px}details.sec>summary small{font-weight:400;color:var(--mute);font-size:.85rem;margin-left:8px;flex:1}
+.ck{display:inline-flex;gap:8px;margin:6px 14px 6px 0;align-items:center;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:.88rem;padding:5px 11px;border-radius:999px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.new{border-style:dashed;color:var(--acc)}
+.pkb{margin:14px 0}.pl{font-size:.9rem;color:var(--mute)}
+.row2a{display:flex;gap:8px;align-items:center;margin-top:6px}.row2a input{width:auto;flex:1}.row2a input[type=color]{flex:none;width:56px;padding:2px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:calc(100% - 24px);max-width:560px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.rl{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:1.3rem}.rl b{flex:none;min-width:5.2em;color:var(--acc)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tl{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink)}
+.tl small{color:var(--mute)}.tl b{font-size:1.5rem;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl em{font-style:normal;font-size:.8rem;color:var(--acc)}
+.ck2{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ck2:last-child{border-bottom:0}
+.ck2 .st{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:.85rem;border:2px solid var(--line)}
+.ck2.ok .st{background:var(--good);border-color:var(--good);color:#fff}.ck2 .lb{flex:1}.ck2 button{padding:5px 12px;font-size:.85rem}
+.cnt{background:var(--acc);color:var(--onacc);border-radius:999px;font-size:.78rem;padding:0 9px;margin-left:8px}
+.abar{position:fixed;left:12px;right:12px;bottom:12px;max-width:760px;margin:0 auto;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--deep);color:#EDE6D3;border-radius:16px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.abar button{padding:7px 12px;font-size:.9rem}.abar b{margin-right:4px}
+.cb{width:20px;height:20px;flex:none}
+.sbar{position:sticky;bottom:0;z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px -16px -16px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+.pcard{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:6px 14px 14px 6px;padding:12px 14px}
+.pcard .pn{font-size:1.4rem;display:block}.pcard .pa{color:var(--mute);font-size:.9rem}.pcard .ill{position:static;width:56px;height:68px;flex:none}
+.fgp{display:inline-flex;gap:3px;align-items:center;margin:4px 0}.fgp i{display:block;width:14px;height:6px;border-radius:3px;background:var(--line)}
+.fgp.s1 i:nth-child(-n+1),.fgp.s2 i:nth-child(-n+2),.fgp.s3 i{background:var(--fc)}.fgp.s1{--fc:#4FA36B}.fgp.s2{--fc:#E0A030}.fgp.s3{--fc:#C0392B}.fgp em{font-style:normal;font-size:.78rem;margin-left:5px}
+.wn{background:#FFF4D6;color:#5B4300;border:1px solid #E6C768;border-radius:12px;padding:8px 14px;margin:10px 0}.wn ul{margin:4px 0 0;padding-left:20px}.ok{color:var(--good);margin:10px 0}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.th2{position:relative;border:1px solid var(--line);border-radius:10px;padding:6px;background:repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/12px 12px}.th2 img{display:block;height:56px;width:auto;image-rendering:pixelated}
+.th2 .ic{position:absolute;top:-8px;right:-8px;padding:1px 8px}.th2 .cut{display:block;width:100%;margin-top:6px;padding:3px 6px;font-size:.78rem}
+.mth{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(169,130,47,.14)}.mi{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mchs{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.mch{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:.85rem;border-radius:999px}.mch .mi{width:18px;height:18px}.vd{margin:18px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sfl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bars .br{display:flex;align-items:center;gap:8px;margin:5px 0}.bars .bl{flex:0 0 38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}.bars .bt{flex:1;height:14px;border-radius:7px;background:rgba(127,127,127,.18);overflow:hidden}.bars .bt i{display:block;height:100%;background:#A9822F;border-radius:7px}
+.row2a input:not([type=color]){min-width:0}.row2a input[type=color]{flex:0 0 56px;width:56px;min-width:56px;padding:2px}.row2a button{flex:none}
+.tb2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}.tb2 select{flex:1;min-width:150px}.tb2 #sla{display:flex;gap:6px;flex-wrap:wrap}
+.vi{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.chip:has(.vi){display:inline-flex;align-items:center;gap:6px}
+.tb{flex-wrap:wrap}.tb #cq{flex:1 1 100%}
+.oc .tk{font-size:.78rem;font-weight:600;margin:2px 0;opacity:.85}.oc .tk.me{color:#2E7D5B;opacity:1}.oc .nt{margin:4px 0;padding:4px 8px;border-left:3px solid #A9822F;background:rgba(169,130,47,.12);font-size:.88rem;border-radius:4px;word-break:break-word}.bfl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.bfl small{margin-left:auto}
+</style></head><body><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient('https://kqqewfaukujbygeshuxc.supabase.co','sb_publishable_pTnQgU9AXK13Y2NxVr_t7A_kmySRL_m');
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LN=s=>s.split('\n').map(x=>x.trim()).filter(Boolean),LC=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+const nk=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
+const nm=s=>s.replace(/'/g,'’').replace(/\s+/g,' ').trim();
+const GL=['coupe','martini','rocks','collins','hurricane','spritz','mug','biere'];
+let tab='bar';
+const P={},ALL={},LAB={fam:'Famille',alc:'Alcool principal',thm:'Saveurs',g:'Verre(s)',ing:'Ingrédients'};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const VI={long:'<path d="M8 6h8l-1 14H9z"/><path d="M13 3l1.5 3"/><path d="M8.6 11h6.8"/>',
+ citrus:'<circle cx="12" cy="12" r="7.5"/><path d="M12 12V4.5M12 12l5.3-5.3M12 12h7.5M12 12l5.3 5.3"/>',
+ tiki:'<path d="M7 6h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M6 6l1.5-2.5h9L18 6"/><path d="M9.6 10.5h.01M14.4 10.5h.01M9.5 15h5"/>',
+ rocks:'<path d="M6 7h12l-1.2 12a1 1 0 0 1-1 1H8.2a1 1 0 0 1-1-1z"/><rect x="9.5" y="10.5" width="4" height="4" rx=".8"/>',
+ negroni:'<path d="M6 7h12l-1.2 12a1 1 0 0 1-1 1H8.2a1 1 0 0 1-1-1z"/><circle cx="12" cy="13" r="2.8"/>',
+ martini:'<path d="M4.5 5h15L12 13z"/><path d="M12 13v7M8.5 20h7"/>',
+ spritz:'<path d="M7 5h10v4a5 5 0 0 1-10 0z"/><path d="M12 14v6M9 20h6"/><circle cx="16.5" cy="4.5" r="2"/>',
+ leaf:'<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19L14 10"/>',
+ beer:'<path d="M6 8h9v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M15 10h2.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M6 8c0-2 2-3 3.5-2 1-1.5 3.5-1 3.5 1 1 0 2 .5 2 2"/>',
+ manh:'<path d="M5 9h14c0 4-3 6-7 6S5 13 5 9z"/><path d="M12 15v5M9 20h6"/><circle cx="15.5" cy="5.5" r="1.7"/>',
+ noalc:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
+ apple:'<path d="M12 8c-3-2-7 0-6 5 1 4 3 6 6 6s5-2 6-6c1-5-3-7-6-5z"/><path d="M12 8c0-2 1-3 3-3.5"/>',
+ spark:'<path d="M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+ snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+ bubbles:'<circle cx="9" cy="15" r="3.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="16" cy="17.5" r="1.3"/>',
+ cherry:'<circle cx="8" cy="16.5" r="3.2"/><circle cx="16.5" cy="16.5" r="3"/><path d="M8 13.3C9 8.5 12 6 15.5 5M16.5 13.5c-.5-4.5-1-6.5-1-8.5"/>',
+ flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3 0-5 1-8z"/>',
+ peel:'<path d="M5 8c4-3 9-2 12 1s2 8-2 10"/><path d="M5 8l2 4"/>',
+ palm:'<path d="M12 21V11"/><path d="M12 11C9 7 5 8 4 10M12 11c3-4 7-3 8-1M12 11c-1-4 1-7 4-8M12 11c1-4-1-7-4-8"/>',
+ chili:'<path d="M16 6c3 4 1 11-9 13 5-3 6-8 5-11z"/><path d="M16 6l1.5-2.5"/>',
+ cloud:'<path d="M7 17a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 10.5 3.3 3.3 0 0 1 17 17z"/>',
+ flower:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="6.5" r="2.4"/><circle cx="12" cy="17.5" r="2.4"/><circle cx="6.5" cy="12" r="2.4"/><circle cx="17.5" cy="12" r="2.4"/>',
+ choco:'<rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M6 10h12M6 15h12M12 4v16"/>',
+ drop:'<path d="M12 4c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+ sun:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2 2M16.4 16.400l2 2M5.6 18.400l2-2M16.4 7.600l2-2"/>',
+ cube:'<path d="M5 9l7-4 7 4v8l-7 4-7-4z"/><path d="M5 9l7 4 7-4M12 13v8"/>',
+ warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v5M12 17.500v.010"/>',
+ bean:'<ellipse cx="12" cy="12" rx="5" ry="8" transform="rotate(35 12 12)"/><path d="M8.5 6.500c3 2 4 5 7 11"/>'};
+const VR={fam:[[/long/,'long'],[/sour/,'citrus'],[/tiki/,'tiki'],[/negroni/,'negroni'],[/martini/,'martini'],[/spritz/,'spritz'],[/mojito|caip/,'leaf'],[/biere|beer/,'beer'],[/manhattan/,'manh'],[/old fash/,'rocks'],[/sans alc/,'noalc'],[/cidre/,'apple'],[/autre/,'spark']],
+ thm:[[/frais/,'snow'],[/petill/,'bubbles'],[/acidul/,'citrus'],[/fruit/,'cherry'],[/puissant|fort/,'flame'],[/herbac/,'leaf'],[/amer/,'peel'],[/exotiq/,'palm'],[/epic/,'chili'],[/leger/,'cloud'],[/flor/,'flower'],[/gourmand/,'choco'],[/onctu|cremeu/,'drop'],[/^sec/,'sun'],[/sucr/,'cube'],[/traitre/,'warn'],[/torref|cafe/,'bean']]};
+const viIcon=(k,v)=>{const r=(VR[k]||[]).find(x=>x[0].test(nk(v)));return r?'<svg class="vi" viewBox="0 0 24 24" aria-hidden="true">'+VI[r[1]]+'</svg>':''};
+const CNT={};
+let BD=[],ALLB=[];
+const lum=x=>{const n=parseInt(x.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const pillH=b=>'<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:'+esc(b.c)+';color:'+(lum(b.c)>.6?'#13261E':'#fff')+'">'+esc(b.t)+'</span>';
+const sameB=(x,y)=>x.t===y.t&&x.c===y.c;
+function bdAdd(b){const i=BD.findIndex(x=>x.t===b.t);if(i>=0)BD[i]=b;else if(BD.length>=3){alert('3 encarts maximum par cocktail.');return}else BD.push(b);bdDraw()}
+function bdDraw(){const all=[...ALLB,...BD.filter(b=>!ALLB.some(y=>sameB(y,b)))];
+ $('#bdc').innerHTML=all.map((b,i)=>{const s=BD.some(y=>sameB(y,b));return '<button type="button" class="chip'+(s?' on':'')+'" data-i="'+i+'">'+pillH(b)+(s?' ×':'')+'</button>'}).join('');
+ $('#bdc').querySelectorAll('.chip').forEach(el=>el.onclick=()=>{const b=all[+el.dataset.i],i=BD.findIndex(y=>sameB(y,b));if(i>=0){BD.splice(i,1);bdDraw()}else bdAdd(b)})}
+async function editBd(t,f){for(const c of (await sb.from('cocktails').select('n,badges')).data||[]){if(!(c.badges||[]).some(b=>b.t===t))continue;const r=await sb.from('cocktails').update({badges:f(c.badges)}).eq('n',c.n);if(r.error)return r.error.message}return ''}
+function bdSection(data){if(!(data&&data[0]&&'badges' in data[0]))return '';
+ let bm={};data.forEach(c=>(c.badges||[]).forEach(b=>{(bm[b.t]=bm[b.t]||{c:b.c,n:0}).n++}));
+ if(!bm['Nouveau'])bm={'Nouveau':{c:'#2E7D5B',n:0},...bm};
+ return '<h2>Encarts</h2><div class="row2a"><input id="nt" maxlength="24" placeholder="Nouvel encart (texte)"><input id="nc" type="color" value="#C9472E"><button type="button" id="nb">Choisir les cocktails</button></div>'+Object.keys(bm).map(t=>'<div class="row"><span>'+pillH({t,c:bm[t].c})+' <small>('+bm[t].n+')</small></span><span><input type="color" data-bc="'+esc(t)+'" value="'+esc(bm[t].c)+'" style="width:52px;padding:2px"> <button data-bl="'+esc(t)+'" data-c="'+esc(bm[t].c)+'">Cocktails</button> <button data-bd="'+esc(t)+'">Supprimer</button></span></div>').join('')}
+const pkH=k=>'<div class="pkb" id="pk_'+k+'"><div class="pl">'+LAB[k]+'</div><div class="chips"></div><input placeholder="'+(k==='ing'?'Rechercher ou créer un ingrédient':k==='alc'?'Rechercher ou ajouter un alcool…':'Ajouter une nouvelle valeur…')+'" autocomplete="off"></div>';
+function pk(k){const el=$('#pk_'+k),inp=el.querySelector('input'),q=nk(inp.value),big=k==='ing';
+ const all=[...new Set([...ALL[k],...P[k]])].sort((x,y)=>x.localeCompare(y,'fr'));
+ const top=k==='alc'?Object.keys(CNT.alc||{}).sort((x,y)=>CNT.alc[y]-CNT.alc[x]||x.localeCompare(y,'fr')).filter(x=>!P.alc.includes(x)).slice(0,8):[];
+ const show=big||k==='alc'?[...P[k],...(q?all.filter(x=>!P[k].includes(x)&&nk(x).includes(q)).slice(0,10):top)]:all;
+ const ex=all.find(x=>nk(x)===q);
+ el.querySelector('.chips').innerHTML=show.map(x=>'<button type="button" class="chip'+(P[k].includes(x)?' on':'')+'" data-v="'+esc(x)+'">'+viIcon(k,x)+esc(x)+(P[k].includes(x)?' ×':'')+'</button>').join('')+(q&&!ex?'<button type="button" class="chip new" data-new="1">+ Créer « '+esc(nm(inp.value))+' »</button>':'');
+ el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=b.dataset.new?cap(nm(inp.value)):b.dataset.v;P[k]=P[k].includes(v)?P[k].filter(x=>x!==v):[...P[k],v];if(big||b.dataset.new)inp.value='';pk(k)})}
+function pkInit(k,sel){P[k]=[...sel];pk(k);const inp=$('#pk_'+k+' input');inp.oninput=()=>pk(k);
+ inp.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const q=nk(inp.value);if(!q)return;const v=[...ALL[k],...P[k]].find(x=>nk(x)===q)||cap(nm(inp.value));if(!P[k].includes(v))P[k]=[...P[k],v];inp.value='';pk(k)}}
+async function editVal(k,o,n){const {data:cs}=await sb.from('cocktails').select('n,'+k).contains(k,[o]);
+ for(const c of cs||[]){const v=[...new Set(c[k].map(x=>x===o?n:x).filter(Boolean))];const r=await sb.from('cocktails').update({[k]:v}).eq('n',c.n);if(r.error)return r.error.message}return ''}
+async function init(){const {data:{session}}=await sb.auth.getSession();
+ if(!session)return login();
+ const {data}=await sb.rpc('is_admin');
+ if(!data){const {data:bm}=await sb.rpc('is_barman');if(bm){barLite();return}app.innerHTML='<h1>Accès refusé</h1><p>Ce compte n’est pas administrateur.</p><button id="o">Se déconnecter</button>';$('#o').onclick=out;return}
+ shell()}
+async function out(){await sb.auth.signOut();init()}
+function login(){app.innerHTML='<div class="lg"><div class="cd"><span class="logo big"><svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9zM12 13v7M8 20h8"/></svg></span><h1>Administration</h1><p class="mute">Connectez-vous pour gérer la carte.</p><label>E-mail<input id="e" type="email" autocomplete="username"></label><label>Mot de passe<input id="p" type="password" autocomplete="current-password"></label><button class="p wide" id="go">Se connecter</button><p class="msg" id="m"></p></div></div>';
+ $('#go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value});error?$('#m').textContent='Connexion impossible : vérifiez vos identifiants.':init()}}
+const NAV={bar:['Bar','M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4',[['cmd','Commandes'],['stock','Stock'],['soirees','Soirées'],['bilan','Bilan']]],
+ carte:['Carte','M4 4h16l-8 9zM12 13v7M8 20h8',[['cocktails','Cocktails'],['listes','Listes et encarts']]],
+ invites:['Invités','M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',[['avis','Avis'],['likes','Likes']]],
+ reglages:['Réglages','M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',[['general','Général'],['sons','Sons'],['notifs','Notifications'],['images','Images'],['sauv','Sauvegardes']]]};
+const SUB={bar:'cmd',carte:'cocktails',invites:'avis',reglages:'general'};
+const VIEW={cmd:()=>bar(),stock:()=>stock(),soirees:()=>soirees(),bilan:()=>bilan(),cocktails:()=>cocktails(),listes:()=>listes(),avis:()=>avis(),likes:()=>likes(),general:()=>reglGeneral(),sons:()=>reglSons(),notifs:()=>reglNotifs(),images:()=>reglImages(),sauv:()=>reglSauv()};
+function go(t,s){tab=t;if(s)SUB[t]=s;shell()}
+function shell(){clearInterval(barT);
+ app.innerHTML='<header class="top"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9zM12 13v7M8 20h8"/></svg></span><div class="ttl"><b>Carte des cocktails</b><small>Administration</small></div><button class="ghost" id="o">Déconnexion</button></header><nav class="tabs">'+Object.entries(NAV).map(([k,[l,d]])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+l+'</button>').join('')+'</nav><main class="wrap"><div class="sg" id="sn"></div><div id="v"></div></main>';
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));$('#o').onclick=out;
+ $('#sn').innerHTML=NAV[tab][2].map(([k,l])=>'<button data-sub="'+k+'" class="'+(SUB[tab]===k?'on':'')+'">'+l+'</button>').join('');
+ $('#sn').querySelectorAll('button').forEach(b=>b.onclick=()=>{SUB[tab]=b.dataset.sub;shell()});
+ VIEW[SUB[tab]]()}
+function cocktailList(data){const L=data||[];let selM=false,cur=[];const sel=new Set(),hasStr=!!(L[0]&&'strength' in L[0]);
+ const az=(x,y)=>x.n.localeCompare(y.n,'fr'),f0=k=>x=>((x[k]||[])[0]||'￿'),SO={az,za:(x,y)=>az(y,x),fam:(x,y)=>f0('fam')(x).localeCompare(f0('fam')(y),'fr')||az(x,y),alc:(x,y)=>f0('alc')(x).localeCompare(f0('alc')(y),'fr')||az(x,y),str:(x,y)=>(y.strength||0)-(x.strength||0)||az(x,y),off:(x,y)=>(y.off?1:0)-(x.off?1:0)||az(x,y)};
+ window.CSO=window.CSO||'az';
+ $('#v').innerHTML='<div class="cd"><div class="tb"><input id="cq" type="search" placeholder="Rechercher un cocktail, une famille, un alcool…"><button id="cs">Sélectionner</button><button class="p" id="cn">+ Nouveau</button></div><div class="tb2"><select id="cso" aria-label="Trier"><option value="az">Trier : nom A → Z</option><option value="za">Nom Z → A</option><option value="fam">Famille</option><option value="alc">Alcool principal</option>'+(hasStr?'<option value="str">Force (fort d’abord)</option>':'')+'<option value="off">Retirés de la carte d’abord</option></select><span id="sla" hidden><button type="button" id="sall">Tout sélectionner</button> <button type="button" id="snone">Tout désélectionner</button></span></div><p class="mute" id="cc"></p><div id="cls"></div></div><div class="abar" id="ab" hidden></div>';
+ const ab=()=>{const b=$('#ab');b.hidden=!sel.size;b.innerHTML='<b>'+sel.size+' sélectionné'+(sel.size>1?'s':'')+'</b><button data-b="fam">Famille</button><button data-b="badge">Encart</button><button data-b="off">Sur la carte</button><button data-b="str">Force</button><button data-b="del">Supprimer</button><button data-b="x">Terminer</button>';
+  b.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{if(x.dataset.b==='x'){selM=false;sel.clear();$('#cs').textContent='Sélectionner';draw();ab()}else batchDlg(x.dataset.b,[...sel],L)})};
+ const draw=()=>{const f=nk($('#cq').value),r=L.filter(c=>nk([c.n,(c.fam||[]).join(' '),(c.alc||[]).join(' ')].join(' ')).includes(f)).sort(SO[window.CSO]||az);cur=r;$('#sla').hidden=!selM;
+  $('#cc').textContent=r.length+' cocktail'+(r.length>1?'s':'');
+  $('#cls').innerHTML=r.map(c=>'<div class="cr" data-n="'+esc(c.n)+'">'+(selM?'<input type="checkbox" class="cb"'+(sel.has(c.n)?' checked':'')+'>':'')+'<i class="dot" style="background:'+esc(c.col||'#999')+'"></i><span class="gr"><b>'+esc(c.n)+'</b><small>'+esc([...(c.fam||[]),...(c.alc||[])].join(' · '))+'</small></span>'+(c.off?'<em class="tag">Retiré</em>':'')+(selM?'':'<span class="ch">›</span>')+'</div>').join('')||'<p class="mute">Aucun résultat.</p>';
+  $('#cls').querySelectorAll('.cr').forEach(el=>el.onclick=()=>{const n=el.dataset.n;if(selM){sel.has(n)?sel.delete(n):sel.add(n);draw();ab()}else cocktails(n)})};
+ $('#cq').oninput=draw;$('#cn').onclick=()=>cocktails('','new');
+ $('#cso').value=window.CSO;$('#cso').onchange=e=>{window.CSO=e.target.value;draw()};
+ $('#sall').onclick=()=>{cur.forEach(c=>sel.add(c.n));draw();ab()};$('#snone').onclick=()=>{cur.forEach(c=>sel.delete(c.n));draw();ab()};
+ $('#cs').onclick=()=>{selM=!selM;sel.clear();$('#cs').textContent=selM?'Annuler la sélection':'Sélectionner';draw();ab()};draw()}
+function batchDlg(kind,names,L){let d=$('#bdlg');if(!d){d=document.createElement('dialog');d.id='bdlg';document.body.append(d)}
+ const fams=[...new Set(L.flatMap(c=>c.fam||[]))].sort((x,y)=>x.localeCompare(y,'fr'));
+ const combos=[];L.forEach(c=>(c.badges||[]).forEach(b=>{if(!combos.some(y=>sameB(y,b)))combos.push(b)}));if(!combos.some(y=>y.t==='Nouveau'))combos.unshift({t:'Nouveau',c:'#2E7D5B'});
+ const fin=async p=>{const r=await p;d.close();if(r&&r.error)alert(r.error.message);cocktails()};
+ const head='<h2 style="margin-top:0">'+names.length+' cocktail'+(names.length>1?'s':'')+'</h2>',foot='<p><button class="p" id="bok">Appliquer</button> <button id="bno">Annuler</button></p>';
+ if(kind==='fam'){d.innerHTML=head+'<label>Définir la famille<select id="bv">'+fams.map(f=>'<option>'+esc(f)+'</option>').join('')+'<option value="__new">Nouvelle famille…</option></select></label><input id="bn" placeholder="Nom de la famille" hidden>'+foot;
+  $('#bv').onchange=()=>{$('#bn').hidden=$('#bv').value!=='__new'};
+  $('#bok').onclick=()=>{const v=$('#bv').value==='__new'?nm($('#bn').value):$('#bv').value;if(v)fin(sb.from('cocktails').update({fam:[v]}).in('n',names))}}
+ else if(kind==='off'){d.innerHTML=head+'<p><button class="p" id="b1">Remettre sur la carte</button></p><p><button id="b2">Retirer de la carte</button></p><p><button id="bno">Annuler</button></p>';
+  $('#b1').onclick=()=>fin(sb.from('cocktails').update({off:false}).in('n',names));$('#b2').onclick=()=>fin(sb.from('cocktails').update({off:true}).in('n',names))}
+ else if(kind==='str'){d.innerHTML=head+'<label>Niveau de force<select id="bv"><option value="">Automatique (d’après les saveurs)</option><option value="1">Léger</option><option value="2">Moyen</option><option value="3">Fort</option></select></label>'+foot;
+  $('#bok').onclick=()=>fin(sb.from('cocktails').update({strength:$('#bv').value?+$('#bv').value:null}).in('n',names))}
+ else if(kind==='badge'){d.innerHTML=head+'<label>Encart<select id="bv">'+combos.map((b,i)=>'<option value="'+i+'">'+esc(b.t)+'</option>').join('')+'</select></label><div class="sg" id="bm"><button data-m="add" class="on">Ajouter</button><button data-m="del">Retirer</button></div>'+foot;
+  let mode='add';d.querySelectorAll('#bm button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;d.querySelectorAll('#bm button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#bok').onclick=async()=>{const b=combos[+$('#bv').value],skip=[];for(const n of names){const cur=(L.find(x=>x.n===n).badges)||[];let nb;if(mode==='add'){if(cur.some(y=>y.t===b.t))continue;if(cur.length>=3){skip.push(n);continue}nb=[...cur,b]}else nb=cur.filter(y=>y.t!==b.t);const r=await sb.from('cocktails').update({badges:nb}).eq('n',n);if(r.error){alert(r.error.message);break}}d.close();if(skip.length)alert('Déjà 3 encarts sur : '+skip.join(', '));cocktails()}}
+ else{d.innerHTML=head+'<p>Supprimer définitivement ces cocktails ?</p><p><button class="p" id="bok" style="background:var(--bad);border-color:var(--bad)">Supprimer</button> <button id="bno">Annuler</button></p>';
+  $('#bok').onclick=()=>fin(sb.from('cocktails').delete().in('n',names))}
+ $('#bno').onclick=()=>d.close();d.showModal()}
+const G={coupe:['M18 22h64c0 22-14 36-32 36S18 44 18 22z','M50 58v42M32 100h36',30],martini:['M14 22h72L50 64z','M50 64v36M32 100h36',30],rocks:['M22 36h56l-4 64H26z','M34 56h14v14H34zM52 68h14v14H52z',48],collins:['M30 14h40l-4 86H34z','M58 2L50 60',34],hurricane:['M26 9C29 19 33 27 33 35C33 43 30 52 30 60C30 70 38 76 46 80h8C62 76 70 70 70 60C70 52 67 43 67 35C67 27 71 19 74 9z','M46 80v7c-3 2-4 4-3 7c0 4-5 6-9 9c-2 2-3 5-3 8h38c0-3-1-6-3-8c-4-3-9-5-9-9c1-3 0-5-3-7v-7',30],spritz:['M20 18h60c0 28-14 44-30 44S20 46 20 18z','M50 62v38M34 100h32M36 30h12v12H36zM52 26h12v12H52z',28],mug:['M24 22h46l-4 78H28z','M70 34c16 0 16 36 0 36',38],biere:['M24 12h52l-8 88H32z','M44 52h.01M57 62h.01M48 74h.01M60 84h.01',30,'M24 12c-3-5 3-9 8-6 5-5 13-5 18-1 5-4 13-3 17 1 4-2 9 1 8 6l-1 18H25z']};
+let gid=0;const BT={coupe:58,martini:64,rocks:100,collins:100,hurricane:80,spritz:62,mug:100,biere:100};
+function glass(c){const g=G[c.gl]||G.coupe,i='g'+(gid++);return '<svg class="ill" viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="'+i+'"><path d="'+g[0]+'"/></clipPath>'+(c.col2?'<linearGradient id="gr'+i+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+g[2]+'" x2="0" y2="'+(BT[c.gl]||100)+'"><stop offset="0" stop-color="'+c.col+'"/><stop offset="1" stop-color="'+c.col2+'"/></linearGradient>':'')+'</defs><rect x="0" y="'+g[2]+'" width="100" height="120" fill="'+(c.col2?'url(#gr'+i+')':c.col)+'" clip-path="url(#'+i+')"/>'+(g[3]?'<path d="'+g[3]+'" fill="#FBF7EA" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>':'')+'<g fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+g[0]+'"/><path d="'+g[1]+'"/></g></svg>'}
+function drawPrev(){const p=$('#prev');if(!p)return;const gv=id=>{const e=$('#'+id);return e?e.value:''};
+ const col=gv('col')||'#C9A66B',c2=$('#dg')&&$('#dg').checked?gv('col2'):null,thm=P.thm||[],FO=['','Léger','Moyen','Fort'];
+ const s=$('#st')&&$('#st').value?+$('#st').value:(thm.includes('Puissant')?3:thm.includes('Léger')?1:2);
+ p.innerHTML='<div class="pcard" style="--c:'+esc(col)+'"><div><div>'+BD.map(pillH).join('')+'</div><b class="pn">'+esc(gv('n')||'Nom du cocktail')+'</b><div class="pa">'+esc([...(P.alc||[]),...(P.fam||[])].join(' · '))+'</div><span class="fgp s'+s+'"><i></i><i></i><i></i><em>'+FO[s]+'</em></span><div class="tg">'+thm.map(t=>'<span class="tg1">'+esc(t)+'</span>').join('')+'</div></div>'+glass({gl:gv('gl')||'coupe',col:col,col2:c2})+'</div><p class="mute">Aperçu de la carte telle que l’invité la verra.</p>'}
+function drawWarn(){const w=$('#warn');if(!w)return;const g=id=>(($('#'+id)||{value:''}).value||'').trim(),L=[];
+ if(!g('n'))L.push('Le nom est vide.');if(!g('d'))L.push('Pas de description.');if(!g('rec'))L.push('Aucune recette (quantités).');
+ if(!P.ing.length)L.push('Aucun ingrédient sélectionné : le stock ne pourra pas être vérifié.');
+ if(!P.fam.length)L.push('Aucune famille.');if(!P.alc.length)L.push('Aucun alcool principal.');if(!P.thm.length)L.push('Aucune saveur.');if(!P.g.length)L.push('Aucun verre indiqué.');
+ const nw=P.ing.filter(i=>!ALL.ing.includes(i));if(nw.length)L.push('Nouvel ingrédient ajouté au stock : '+nw.join(', ')+'.');
+ w.innerHTML=L.length?'<div class="wn"><b>À vérifier</b><ul>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="ok">✓ Fiche complète.</p>'}
+async function cocktails(sel='',mode='',tpl=null){const {data}=await sb.from('cocktails').select('*').order('n');
+ if(!sel&&!mode)return cocktailList(data);
+ const {data:ig}=await sb.from('ingredients').select('name');
+ ALL.ing=(ig||[]).map(i=>i.name);['fam','alc','thm','g'].forEach(k=>ALL[k]=[...new Set((data||[]).flatMap(x=>x[k]))]);
+ CNT.alc={};(data||[]).forEach(x=>(x.alc||[]).forEach(v=>CNT.alc[v]=(CNT.alc[v]||0)+1));
+ const hasB=!!(data&&data[0]&&'badges' in data[0]),hasS=!!(data&&data[0]&&'strength' in data[0]),hasM=!!(data&&data[0]&&'meth' in data[0]);
+ ALLB=[];(data||[]).forEach(x=>(x.badges||[]).forEach(b=>{if(!ALLB.some(y=>y.t===b.t&&y.c===b.c))ALLB.push(b)}));
+ if(!ALLB.some(y=>y.t==='Nouveau'))ALLB.unshift({t:'Nouveau',c:'#2E7D5B'});
+ const c=tpl||(data||[]).find(x=>x.n===sel)||{n:'',fam:[],alc:[],thm:[],ing:[],rec:[],g:[],d:'',col:'#C9A66B',gl:'coupe',off:false};
+ $('#v').innerHTML='<p><button type="button" id="bk">← Tous les cocktails</button></p><h2 style="margin-top:0">'+(c.n?esc(c.n):'Nouveau cocktail')+'</h2><div id="prev"></div><div id="warn"></div>'
+ +'<label>Nom<input id="n" value="'+esc(c.n)+'"></label>'+pkH('fam')+pkH('alc')+pkH('thm')+''
+ +''+pkH('ing')+'<label>Recette (une ligne par ingrédient, avec la quantité)<textarea id="rec" rows="5">'+esc(c.rec.join('\n'))+'</textarea></label>'+(hasM?'<label>Méthode (shaker, mixing glass, build…)<input id="meth" maxlength="80" value="'+esc(c.meth||'')+'" placeholder="Ex. Shaker, double filtrage"></label><div class="mchs">'+[['shaker','Shaker'],['stir','Mixing glass'],['build','Build'],['blender','Blender'],['muddle','Pilon'],['layer','Superposé']].map(x=>'<button type="button" class="mch" data-m="'+x[1]+'">'+miSvg(x[0])+'<span>'+x[1]+'</span></button>').join('')+'</div>':'')
+ +''+pkH('g')+'<label>Dessin du verre<select id="gl">'+GL.map(x=>'<option'+(x===c.gl?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Couleur finale (du haut si dégradé)<input id="col" type="color" value="'+esc(c.col)+'"></label><label class="ck"><input id="dg" type="checkbox"'+(c.col2?' checked':'')+'> Dégradé (verre en deux couleurs)</label><label id="c2l"'+(c.col2?'':' hidden')+'>Couleur du bas<input id="col2" type="color" value="'+esc(c.col2||c.col)+'"></label>'
+ +''+(hasS?'<label>Force<select id="st"><option value="">Automatique (d’après les saveurs)</option><option value="1"'+(c.strength==1?' selected':'')+'>Léger</option><option value="2"'+(c.strength==2?' selected':'')+'>Moyen</option><option value="3"'+(c.strength==3?' selected':'')+'>Fort</option></select></label>':'')+'<label>Description<textarea id="d" rows="4">'+esc(c.d)+'</textarea></label><label class="ck"><input id="off" type="checkbox"'+(c.off?' checked':'')+'> Retirer de la carte (indisponible)</label>'+(hasB?'<div class="pkb"><div class="pl">Encarts (3 maximum, touche un encart pour l’ajouter ou le retirer)</div><div class="chips" id="bdc"></div><div class="pl">Créer un encart</div><div class="row2a"><input id="bt" maxlength="24" placeholder="Texte (ex. Coup de cœur)"><input id="bc" type="color" value="#C9472E"><button type="button" id="ba">Ajouter</button></div></div>':'')+'<div class="sbar"><button class="p" id="sv">Enregistrer</button><button id="dup"'+(c.n&&!tpl?'':' hidden')+'>Dupliquer</button><button id="dl" class="ic">Supprimer</button><span class="msg" id="m"></span></div>';
+ const wr=document.createElement('div');wr.className='cd';while($('#v').firstChild)wr.append($('#v').firstChild);$('#v').append(wr);
+ $('#bk').onclick=()=>cocktails();
+ $('#dup').onclick=()=>cocktails('','new',Object.assign({},c,{n:c.n+' (copie)'}));
+ $('#dg').onchange=e=>{$('#c2l').hidden=!e.target.checked};
+ if($('#bdc')){BD=[...(c.badges||[])];bdDraw();$('#ba').onclick=()=>{const t=nm($('#bt').value);if(!t)return;bdAdd({t,c:$('#bc').value});$('#bt').value=''}}
+ ['fam','alc','thm','g','ing'].forEach(k=>pkInit(k,c[k]));
+ const upd=()=>setTimeout(()=>{drawPrev();drawWarn()},0);['input','change','click'].forEach(ev=>wr.addEventListener(ev,upd));upd();
+ document.querySelectorAll('.mch').forEach(b=>b.onclick=()=>{const i=$('#meth');i.value=b.dataset.m;i.dispatchEvent(new Event('input',{bubbles:true}))});
+ $('#sv').onclick=async()=>{const o={n:$('#n').value.trim(),fam:P.fam,alc:P.alc,thm:P.thm,ing:P.ing,rec:LN($('#rec').value),g:P.g,gl:$('#gl').value,col:$('#col').value,d:$('#d').value.trim(),off:$('#off').checked};
+  if($('#dg').checked)o.col2=$('#col2').value;else if('col2' in c)o.col2=null;
+  if(hasB)o.badges=BD;
+  if(hasM)o.meth=$('#meth').value.trim();
+  if(hasS)o.strength=$('#st').value?+$('#st').value:null;
+  if(!o.n){$('#m').textContent='Le nom est obligatoire.';return}
+  const ex=(await sb.from('ingredients').select('name')).data||[],mp={};ex.forEach(i=>mp[nk(i.name)]=i.name);
+  o.ing=[...new Set(o.ing.map(x=>{x=nm(x);return mp[nk(x)]||x[0].toUpperCase()+x.slice(1)}))];
+  o.rec=o.rec.map(nm);o.d=o.d.replace(/'/g,'’');
+  let r=await sb.from('cocktails').upsert(o);
+  if(!r.error&&sel&&sel!==o.n)await sb.from('cocktails').delete().eq('n',sel);
+  if(!r.error&&o.ing.length)r=await sb.from('ingredients').upsert(o.ing.map(name=>({name})),{onConflict:'name',ignoreDuplicates:true});
+  $('#m').textContent=r.error?'Erreur : '+r.error.message:'Enregistré.'}
+ $('#dl').onclick=async()=>{if(!sel||!confirm('Supprimer '+sel+' ?'))return;const r=await sb.from('cocktails').delete().eq('n',sel);if(r.error)$('#m').textContent=r.error.message;else cocktails()}}
+async function stock(){const {data}=await sb.from('ingredients').select('*').order('name');
+ let flt='all';const opt=(data||[]).map(i=>'<option>'+esc(i.name)+'</option>').join('');
+ $('#v').innerHTML='<div class="cd"><div class="tb"><input id="q" type="search" placeholder="Rechercher un ingrédient"><button id="rs" title="Remet tous les ingrédients en stock">Tout remettre en stock</button></div><div class="sg" id="sg"><button data-f="all" class="on">Tous</button><button data-f="out">Épuisés</button><button data-f="in">En stock</button><button data-f="opt">Facultatifs</button></div><p class="mute" id="sc"></p><div id="l"></div></div><details class="cd"><summary>Fusionner ou renommer un ingrédient</summary><label>Remplacer<select id="fo">'+opt+'</select></label><label>Par (nouveau nom ou ingrédient existant)<input id="fn" list="dl"></label><datalist id="dl">'+opt+'</datalist><button class="p" id="fg">Fusionner</button><p class="msg" id="fm"></p></details>';
+ $('#fg').onclick=async()=>{const o=$('#fo').value;let n=nm($('#fn').value);const k=(data||[]).find(i=>nk(i.name)===nk(n));if(k)n=k.name;if(!n||n===o)return;if(!confirm('Remplacer « '+o+' » par « '+n+' » dans tous les cocktails ?'))return;const e=await fuse(o,n);if(e)$('#fm').textContent='Erreur : '+e;else stock()};
+ $('#rs').onclick=async()=>{if(!confirm('Remettre tous les ingrédients en stock ?'))return;const r=await sb.from('ingredients').update({in_stock:true}).eq('in_stock',false);if(r.error)alert(r.error.message);else stock()};
+ const draw=()=>{const f=nk($('#q').value),r=(data||[]).filter(i=>nk(i.name).includes(f)&&(flt==='all'||(flt==='out'&&!i.in_stock)||(flt==='in'&&i.in_stock)||(flt==='opt'&&i.optional)));
+  $('#sc').textContent=r.length+' ingrédient'+(r.length>1?'s':'')+' · '+(data||[]).filter(i=>!i.in_stock).length+' épuisé(s)';
+  $('#l').innerHTML=r.map(i=>'<div class="row"><span class="nm">'+esc(i.name)+'</span><span class="ctl"><label class="sw2"><input type="checkbox" data-k="in_stock" data-n="'+esc(i.name)+'"'+(i.in_stock?' checked':'')+'><i></i><span>En stock</span></label><label class="sw2"><input type="checkbox" data-k="optional" data-n="'+esc(i.name)+'"'+(i.optional?' checked':'')+'><i></i><span>Facultatif</span></label><button type="button" class="ic" data-del="'+esc(i.name)+'" aria-label="Supprimer">✕</button></span></div>').join('')||'<p class="mute">Aucun résultat.</p>';
+  $('#l').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const o=b.dataset.del;if(!confirm('Supprimer « '+o+' » ? Il sera retiré de tous les cocktails qui l’utilisent.'))return;const e=await editVal('ing',o,null);if(e){alert(e);return}await sb.from('ingredients').delete().eq('name',o);stock()});
+  $('#l').querySelectorAll('input').forEach(b=>b.onchange=async()=>{const r2=await sb.from('ingredients').update({[b.dataset.k]:b.checked}).eq('name',b.dataset.n);if(r2.error){alert(r2.error.message);b.checked=!b.checked}else{data.find(i=>i.name===b.dataset.n)[b.dataset.k]=b.checked;if(flt!=='all')draw();else $('#sc').textContent=r.length+' ingrédient'+(r.length>1?'s':'')+' · '+data.filter(i=>!i.in_stock).length+' épuisé(s)'}})};
+ $('#q').oninput=draw;$('#sg').querySelectorAll('button').forEach(b=>b.onclick=()=>{flt=b.dataset.f;$('#sg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()});draw()}
+async function fuse(o,n){
+ const {data:cs}=await sb.from('cocktails').select('n,ing').contains('ing',[o]);
+ for(const c of cs||[]){const ing=[...new Set(c.ing.map(x=>x===o?n:x))];const r=await sb.from('cocktails').update({ing}).eq('n',c.n);if(r.error)return r.error.message}
+ const {data:a}=await sb.from('ingredients').select('*').eq('name',o).maybeSingle();
+ const {data:b}=await sb.from('ingredients').select('*').eq('name',n).maybeSingle();
+ let r=await sb.from('ingredients').upsert({name:n,optional:b?b.optional:(a?a.optional:false),in_stock:(a?a.in_stock:true)&&(b?b.in_stock:true)});
+ if(r.error)return r.error.message;
+ r=await sb.from('ingredients').delete().eq('name',o);return r.error?r.error.message:''}
+async function soirees(){window.SOP=window.SOP||{};
+ const [s,c]=await Promise.all([sb.from('soirees').select('*').order('created_at',{ascending:false}),sb.from('cocktails').select('n,fam,alc,thm').order('n')]);
+ if(s.error){$('#v').innerHTML='<div class="cd"><p>Rubrique indisponible : lance d’abord le script soirees.sql dans Supabase.</p><p class="mute">'+esc(s.error.message)+'</p></div>';return}
+ const K=(c.data||[]).slice().sort((a,b)=>a.n.localeCompare(b.n,'fr')),base=location.origin+location.pathname.replace(/[^/]*$/,''),lk=x=>base+'?s='+encodeURIComponent(x.slug);
+ const uniq=k=>[...new Set(K.flatMap(x=>x[k]||[]))].sort((a,b)=>a.localeCompare(b,'fr')),opts=(l,t)=>'<option value="">'+t+'</option>'+l.map(v=>'<option>'+esc(v)+'</option>').join('');
+ const ST={};
+ $('#v').innerHTML='<div class="cd"><h2 style="margin-top:0">Nouvelle soirée</h2><div class="row2a"><input id="soireeName" maxlength="40" placeholder="Nom (ex. Chez Marie)"><button type="button" id="sa">Créer</button></div></div>'
+ +((s.data||[]).map(x=>{ST[x.slug]={sel:new Set(x.cocktails||[]),off:new Set(x.indispos||[])};return '<details class="cd sec" data-sl="'+esc(x.slug)+'"'+(SOP[x.slug]?' open':'')+'><summary><span>'+esc(x.name)+'</span><small class="cnt"></small></summary>'
+ +'<label>Code de la soirée (vide = aucun)<input class="sc" value="'+esc(x.code||'')+'"></label>'
+ +'<label>Présentation de la carte<select class="sly">'+[['','Par défaut'],['list','Liste'],['grid','Grille visuelle'],['compact','Compacte']].map(([k,l])=>'<option value="'+k+'"'+((x.layout||'')===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
+ +'<label class="ck"><input type="checkbox" class="so"'+(x.orders_open?' checked':'')+'> Commandes ouvertes</label>'
+ +'<p class="pl">Cocktails de la soirée <b class="cnt2"></b></p>'
+ +'<input class="fq" type="search" placeholder="Rechercher un cocktail ou un ingrédient…">'
+ +'<div class="sf"><select class="ff">'+opts(uniq('fam'),'Famille')+'</select><select class="fa">'+opts(uniq('alc'),'Alcool')+'</select><select class="ft">'+opts(uniq('thm'),'Saveur')+'</select></div>'
+ +'<div class="sg"><button type="button" class="vm">Sélectionnés</button><button type="button" class="ca">Cocher les affichés</button><button type="button" class="cn">Décocher les affichés</button></div>'
+ +'<div class="sk"></div>'
+ +'<p class="pl">Lien à partager</p><input readonly class="sl" value="'+esc(lk(x))+'">'
+ +'<p><button type="button" class="p ssv">Enregistrer</button> <button type="button" class="scp">Copier le lien</button> <button type="button" class="sdl">Supprimer</button></p>'
+ +'<img alt="QR code" width="160" height="160" src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data='+encodeURIComponent(lk(x))+'"></details>'}).join('')||'<p class="mute">Aucune soirée pour le moment.</p>');
+ $('#sa').onclick=async()=>{const name=($('#soireeName').value||'').trim();if(!name){alert('Saisis un nom pour la soirée.');$('#soireeName').focus();return}let slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'soiree';
+  if((s.data||[]).some(x=>x.slug===slug))slug+='-'+Math.random().toString(36).slice(2,5);
+  const r=await sb.from('soirees').insert({slug,name,code:'',cocktails:[],indispos:[],orders_open:true});if(r.error){alert(r.error.message);return}SOP[slug]=true;soirees()};
+ $('#v').querySelectorAll('details.sec').forEach(d=>{const sl=d.dataset.sl,S=ST[sl],q=x=>d.querySelector(x);let only=false;
+  const shown=()=>{const t=q('.fq').value.trim().toLowerCase(),f=q('.ff').value,a=q('.fa').value,h=q('.ft').value;
+   return K.filter(x=>(!t||x.n.toLowerCase().includes(t))&&(!f||(x.fam||[]).includes(f))&&(!a||(x.alc||[]).includes(a))&&(!h||(x.thm||[]).includes(h))&&(!only||S.sel.has(x.n)))};
+  const cnt=()=>{const n=S.sel.size,o=[...S.off].filter(v=>S.sel.has(v)).length;q('.cnt').textContent=n+' cocktail(s)'+(o?' · '+o+' indispo':'');q('.cnt2').textContent='· '+n+' sélectionné(s)';q('.vm').classList.toggle('on',only)};
+  const draw=()=>{const L=shown();q('.sk').innerHTML=L.map(x=>{const on=S.sel.has(x.n),off=S.off.has(x.n);return '<div class="srow'+(on?' on':'')+'" data-n="'+esc(x.n)+'"><label class="ck"><input type="checkbox"'+(on?' checked':'')+'> <span>'+esc(x.n)+'</span></label>'+(on?'<button type="button" class="sx'+(off?' bad':'')+'">'+(off?'Indisponible':'Dispo')+'</button>':'<small>'+esc((x.alc||[]).join(', '))+'</small>')+'</div>'}).join('')||'<p class="mute">Aucun cocktail ne correspond.</p>';cnt()};
+  draw();
+  ['.fq','.ff','.fa','.ft'].forEach(k=>q(k).addEventListener('input',draw));
+  q('.vm').onclick=()=>{only=!only;draw()};
+  q('.ca').onclick=()=>{shown().forEach(x=>S.sel.add(x.n));draw()};
+  q('.cn').onclick=()=>{shown().forEach(x=>{S.sel.delete(x.n);S.off.delete(x.n)});draw()};
+  q('.sk').addEventListener('click',e=>{const r=e.target.closest('.srow');if(!r)return;const n=r.dataset.n;
+   if(e.target.closest('.sx')){S.off.has(n)?S.off.delete(n):S.off.add(n);draw();return}
+   if(e.target.matches('input')){e.target.checked?S.sel.add(n):(S.sel.delete(n),S.off.delete(n));draw()}});
+  d.addEventListener('toggle',()=>{SOP[sl]=d.open});
+  q('.scp').onclick=async()=>{const i=q('.sl');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}q('.scp').textContent='Lien copié ✓'};
+  q('.ssv').onclick=async()=>{const r=await sb.from('soirees').update({code:q('.sc').value.trim(),layout:q('.sly').value,orders_open:q('.so').checked,cocktails:[...S.sel],indispos:[...S.off].filter(v=>S.sel.has(v))}).eq('slug',sl);if(r.error){alert(r.error.message);return}SOP[sl]=true;soirees()};
+  q('.sdl').onclick=async()=>{if(!confirm('Supprimer cette soirée ? Son lien ne fonctionnera plus.'))return;const r=await sb.from('soirees').delete().eq('slug',sl);if(r.error){alert(r.error.message);return}delete SOP[sl];soirees()}})}
+async function bilan(){window.BP=window.BP||{per:'today',soi:''};
+ const so=await sb.from('soirees').select('slug,name').order('name');
+ const since={today:()=>{const d=new Date();d.setHours(0,0,0,0);return d},h12:()=>new Date(Date.now()-12*36e5),d7:()=>new Date(Date.now()-7*864e5),d30:()=>new Date(Date.now()-30*864e5),all:()=>null}[BP.per]();
+ let q=sb.from('orders').select('cocktail,name,status,soiree,created_at,updated_at').order('created_at',{ascending:false}).limit(1000);
+ if(since)q=q.gte('created_at',since.toISOString());
+ if(BP.soi==='_main')q=q.is('soiree',null);else if(BP.soi)q=q.eq('soiree',BP.soi);
+ const {data,error}=await q;
+ if(error){$('#v').innerHTML='<div class="cd"><p>Bilan indisponible.</p><p class="mute">'+esc(error.message)+'</p></div>';return}
+ const L=data||[],ok=L.filter(o=>o.status!=='cancel'),canc=L.length-ok.length;
+ const cnt={};ok.forEach(o=>cnt[o.cocktail]=(cnt[o.cocktail]||0)+1);
+ const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'fr')).slice(0,8),mx=top.length?top[0][1]:1;
+ const guests=new Set(ok.map(o=>(o.name||'').trim().toLowerCase())).size;
+ const dur=ok.filter(o=>o.status==='ready'||o.status==='done').map(o=>(new Date(o.updated_at)-new Date(o.created_at))/6e4).filter(m=>m>=.3&&m<=20).sort((x,y)=>x-y);
+ const med=dur.length>=3?Math.max(1,Math.round(dur[Math.floor(dur.length/2)])):null;
+ const hr={};ok.forEach(o=>{const h=new Date(o.created_at).getHours();hr[h]=(hr[h]||0)+1});
+ const hs=Object.keys(hr).map(Number),h0=hs.length?Math.min(...hs):0,h1=hs.length?Math.max(...hs):0,hm=Math.max(1,...Object.values(hr));
+ let peak='—';if(hs.length){const p=hs.sort((x,y)=>hr[y]-hr[x]||x-y)[0];peak=p+'h–'+(p+1)+'h'}
+ const per=[['today','Aujourd’hui'],['h12','12 dernières heures'],['d7','7 jours'],['d30','30 jours'],['all','Tout']],sel=(id,l,v)=>'<label>'+l+'<select id="'+id+'">'+v+'</select></label>';
+ const bar=(l,n,m)=>'<div class="br"><span class="bl">'+l+'</span><span class="bt"><i style="width:'+Math.max(4,Math.round(n/m*100))+'%"></i></span><b>'+n+'</b></div>';
+ let hh='';for(let h=h0;h<=h1;h++)hh+=bar(h+'h',hr[h]||0,hm);
+ $('#v').innerHTML='<div class="cd"><div class="sfl">'+sel('bp','Période',per.map(x=>'<option value="'+x[0]+'"'+(BP.per===x[0]?' selected':'')+'>'+x[1]+'</option>').join(''))
+ +sel('bs','Soirée','<option value="">Toutes</option><option value="_main"'+(BP.soi==='_main'?' selected':'')+'>Carte principale</option>'+((so.data||[]).map(x=>'<option value="'+esc(x.slug)+'"'+(BP.soi===x.slug?' selected':'')+'>'+esc(x.name)+'</option>').join('')))+'</div></div>'
+ +(L.length?'<div class="tiles"><div class="tl"><small>Commandes</small><b>'+ok.length+'</b></div><div class="tl"><small>Annulées</small><b>'+canc+'</b></div><div class="tl"><small>Invités</small><b>'+guests+'</b></div><div class="tl"><small>Attente typique</small><b>'+(med?med+' min':'—')+'</b></div><div class="tl"><small>Heure de pointe</small><b>'+peak+'</b></div></div>'
+ +'<div class="cd"><h2 style="margin-top:0">Cocktails les plus demandés</h2><div class="bars">'+(top.map(([n,c])=>bar(esc(n),c,mx)).join('')||'<p class="mute">Aucune commande.</p>')+'</div></div>'
+ +'<div class="cd"><h2 style="margin-top:0">Commandes par heure</h2><div class="bars">'+(hh||'<p class="mute">—</p>')+'</div></div>'
+ +(L.length>=1000?'<p class="mute">Limité aux 1000 dernières commandes de la période.</p>':'')
+ :'<div class="cd"><p class="mute">Aucune commande sur cette période.</p></div>')
+ +'<p class="mute">Les commandes supprimées avec « Vider les commandes terminées » ne sont plus comptées ici.</p>';
+ $('#bp').onchange=e=>{BP.per=e.target.value;bilan()};$('#bs').onchange=e=>{BP.soi=e.target.value;bilan()}}
+async function listes(){const {data}=await sb.from('cocktails').select('*');
+ window.LOPEN=window.LOPEN||{};const SEC=(id,t,n,h)=>'<details class="cd sec" data-sec="'+id+'"'+(window.LOPEN[id]?' open':'')+'><summary><span>'+t+'</span><small>'+n+'</small></summary>'+h+'</details>';
+ $('#v').innerHTML='<div>'+['fam','alc','thm','g'].map(k=>{const m={};(data||[]).forEach(c=>c[k].forEach(v=>m[v]=(m[v]||0)+1));
+  return SEC(k,LAB[k],Object.keys(m).length,(Object.keys(m).sort((x,y)=>x.localeCompare(y,'fr')).map(v=>'<div class="row"><span>'+esc(v)+' <small>('+m[v]+')</small></span><span><button data-a="r" data-k="'+k+'" data-v="'+esc(v)+'">Renommer</button> <button data-a="d" data-k="'+k+'" data-v="'+esc(v)+'">Supprimer</button></span></div>').join('')||'<p>Aucune valeur.</p>'))}).join('')+(()=>{const b=bdSection(data);return b?SEC('bd','Encarts','',b.replace('<h2>Encarts</h2>','')):''})()+'</div>';
+ $('#v').querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{window.LOPEN[d.dataset.sec]=d.open}));
+ $('#v').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,o=b.dataset.v;let n=null;
+  if(b.dataset.a==='r'){n=prompt('Nouveau nom pour « '+o+' » (un nom déjà existant fusionne les deux) :',o);if(!n)return;n=nm(n);const ex=(data||[]).flatMap(c=>c[k]).find(x=>nk(x)===nk(n));if(ex)n=ex;if(n===o)return}
+  else if(!confirm('Supprimer « '+o+' » de tous les cocktails qui l’utilisent ?'))return;
+  const e=await editVal(k,o,n);if(e)alert(e);else listes()});
+ $('#v').querySelectorAll('[data-bd]').forEach(b=>b.onclick=async()=>{if(!confirm('Retirer l’encart « '+b.dataset.bd+' » de tous les cocktails ?'))return;const e=await editBd(b.dataset.bd,a=>a.filter(x=>x.t!==b.dataset.bd));if(e)alert(e);else listes()});
+ $('#v').querySelectorAll('[data-bc]').forEach(i=>i.onchange=async()=>{const e=await editBd(i.dataset.bc,a=>a.map(x=>x.t===i.dataset.bc?{...x,c:i.value}:x));if(e)alert(e);else listes()});
+ $('#v').querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>bdPick(b.dataset.bl,b.dataset.c));
+ if($('#nb'))$('#nb').onclick=()=>{const t=nm($('#nt').value);if(t)bdPick(t,$('#nc').value)}}
+async function bdPick(t,c){const {data}=await sb.from('cocktails').select('n,badges').order('n');
+ const has=x=>(x.badges||[]).some(b=>b.t===t),sel=new Set((data||[]).filter(has).map(x=>x.n));
+ $('#v').innerHTML='<h2>'+pillH({t,c})+'</h2><p class="pl">Coche les cocktails qui portent cet encart (3 encarts maximum par cocktail).</p><input id="bq" placeholder="Rechercher un cocktail"><p><button type="button" id="ball">Tout cocher (liste affichée)</button> <button type="button" id="bnone">Tout décocher (liste affichée)</button></p><div id="bl"></div><p><button class="p" id="bs">Enregistrer</button> <button id="bx">Retour</button></p><p class="msg" id="m"></p>';
+ const draw=()=>{const f=nk($('#bq').value);$('#bl').innerHTML=(data||[]).filter(x=>nk(x.n).includes(f)).map(x=>'<label class="row" style="justify-content:flex-start;gap:8px;margin:0;font-size:1rem;color:var(--ink)"><input type="checkbox" data-n="'+esc(x.n)+'"'+(sel.has(x.n)?' checked':'')+'> '+esc(x.n)+'</label>').join('');
+  $('#bl').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?sel.add(i.dataset.n):sel.delete(i.dataset.n)})};
+ draw();$('#bq').oninput=draw;
+ const vis=()=>[...$('#bl').querySelectorAll('input')];
+ $('#ball').onclick=()=>vis().forEach(i=>{i.checked=true;sel.add(i.dataset.n)});
+ $('#bnone').onclick=()=>vis().forEach(i=>{i.checked=false;sel.delete(i.dataset.n)});
+ $('#bx').onclick=()=>listes();
+ $('#bs').onclick=async()=>{let err='';const full=[];
+  for(const x of data||[]){const b=x.badges||[],had=has(x),want=sel.has(x.n);if(had===want)continue;
+   let nb;if(want){if(b.length>=3){full.push(x.n);continue}nb=[...b.filter(y=>y.t!==t),{t,c}]}else nb=b.filter(y=>y.t!==t);
+   const r=await sb.from('cocktails').update({badges:nb}).eq('n',x.n);if(r.error){err=r.error.message;break}x.badges=nb}
+  $('#m').textContent=err?'Erreur : '+err:(full.length?'Enregistré, sauf pour ceux qui ont déjà 3 encarts : '+full.join(', ')+'.':'Enregistré.')}}
+let barT=null,seen=null,AC=null,RC={},WL=null;
+const ST={new:'Nouvelles',prep:'En préparation',ready:'Prêtes'};
+function bell(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ [0,.45].forEach(d=>[[1760,.5],[3520,.25],[5280,.12]].forEach(([f,v])=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.5,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1.3)}))}catch(e){}}
+
+let BUF={};
+async function loadBuf(u){if(BUF[u]!==undefined)return BUF[u];try{const r=await fetch(u);const ab=await r.arrayBuffer();AC=AC||new (window.AudioContext||window.webkitAudioContext)();BUF[u]=await AC.decodeAudioData(ab)}catch(e){BUF[u]=null}return BUF[u]}
+async function playUrl(u){try{const b=await loadBuf(u);if(b){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start();return true}}catch(e){}try{await new Audio(u).play();return true}catch(e){return false}}
+function playTheme(t){try{const A=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume();const N=A.currentTime;
+ const T=(f,s,d,ty='sine',v=.25,fe)=>{const o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,N+s);if(fe)o.frequency.exponentialRampToValueAtTime(fe,N+s+d);g.gain.setValueAtTime(0,N+s);g.gain.linearRampToValueAtTime(v,N+s+.01);g.gain.exponentialRampToValueAtTime(.0001,N+s+d);o.connect(g);g.connect(A.destination);o.start(N+s);o.stop(N+s+d+.05)};
+ const Z=(s,d,v=.2,hp=6000)=>{const n=A.sampleRate*d|0,b=A.createBuffer(1,n,A.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const o=A.createBufferSource();o.buffer=b;const f=A.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=A.createGain();g.gain.setValueAtTime(v,N+s);g.gain.exponentialRampToValueAtTime(.0001,N+s+d);o.connect(f);f.connect(g);g.connect(A.destination);o.start(N+s)};
+ const R={
+  stranger:()=>{T(65,0,1.4,'sine',.3);[131,196,262,330,392].forEach((f,i)=>T(f,i*.14,.5,'sawtooth',.09))},
+  starwars:()=>{T(180,0,.9,'sawtooth',.1,1600);Z(.1,.7,.12,3000);T(784,.8,.5,'triangle',.18)},
+  lotr:()=>[392,440,587,660,880].forEach((f,i)=>T(f,i*.16,.9,'triangle',.2)),
+  nintendo:()=>[659,784,1047,1319].forEach((f,i)=>T(f,i*.09,.22,'square',.1)),
+  ps5:()=>[523,784,1047].forEach((f,i)=>T(f,i*.14,1.1,'sine',.18)),
+  tiki:()=>[523,659,784,1047].forEach((f,i)=>T(f,i*.12,.5,'triangle',.3)),
+  deco:()=>{T(392,0,.4,'sawtooth',.12);T(523,.18,.6,'sawtooth',.12)},
+  japon:()=>[1,2.76,5.4].forEach((m,i)=>T(220*m,0,2.2/(i+1),'sine',.3/(i+1))),
+  ardoise:()=>{T(880,0,.12,'triangle',.4);T(660,.16,.14,'triangle',.4)},
+  neon:()=>[523,659,784,1047,1319].forEach((f,i)=>T(f,i*.07,.18,'square',.1)),
+  med:()=>[587,740,880].forEach((f,i)=>T(f,i*.1,.5,'triangle',.25)),
+  jardin:()=>[1319,1568,1760,2093,1760,1568].forEach((f,i)=>T(f,i*.09,.9,'sine',.12)),
+  western:()=>{T(540,0,.35,'square',.12);T(800,0,.35,'square',.1)},
+  pirate:()=>[0,.55].forEach(s=>[1,2.4].forEach((m,i)=>T(330*m,s,1.4/(i+1),'sine',.3/(i+1)))),
+  retro:()=>{T(880,0,.15,'sawtooth',.14,440);T(660,.18,.3,'sawtooth',.14,330)},
+  halloween:()=>{T(330,0,1.4,'sine',.25,311);T(165,0,1.6,'triangle',.2);[0,.5].forEach(s=>T(988,s+.2,.8,'sine',.12))},
+  noel:()=>{[0,.18,.36].forEach(s=>{Z(s,.15,.12,5000);T(1319,s,.35,'sine',.2)});T(1568,.54,.7,'sine',.2)},
+  nouvelan:()=>{Z(0,.12,.4,800);[1047,1319,1568,2093].forEach((f,i)=>T(f,.12+i*.07,.5,'sine',.15))},
+  valentin:()=>[523,659,784].forEach((f,i)=>T(f,i*.2,.9,'sine',.25)),
+  speakeasy:()=>{T(698,0,.7,'triangle',.25);T(880,.22,.9,'triangle',.22)},
+  riviera:()=>[659,784,988].forEach((f,i)=>T(f,i*.13,.45,'triangle',.28)),
+  rose:()=>[1047,1319,1568,2093].forEach((f,i)=>T(f,i*.15,.6,'sine',.15)),
+  zelda:()=>[392,494,587,784,988,1175].forEach((f,i)=>T(f,i*.09,.9,'triangle',.18)),
+  gta6:()=>[880,698,587].forEach((f,i)=>T(f,i*.16,.5,'sawtooth',.1,f*.97)),
+  sonic:()=>[1047,1319,1568,2093,2637].forEach((f,i)=>{T(f,i*.05,.25,'square',.07);T(f*2,i*.05,.2,'sine',.08)}),
+  mario:()=>[523,659,784,1047].forEach((f,i)=>T(f,i*.08,.1,'square',.12)),
+  exp33:()=>{[294,349,440].forEach(f=>T(f,0,2,'triangle',.18));T(1175,.3,1.4,'sine',.1)},
+  p5:()=>{[392,494,587].forEach(f=>T(f,0,.3,'sawtooth',.1));Z(0,.08,.15,7000);Z(.2,.08,.12,7000)},
+  ff7:()=>{T(659,0,1.8,'sine',.2);T(988,.15,1.8,'sine',.16);T(1319,.3,1.6,'sine',.1)},
+  pokemon:()=>{T(1568,0,.08,'sawtooth',.1,392);[784,1047,1319,1568].forEach((f,i)=>T(f,.1+i*.07,.2,'square',.09))},
+  marvel:()=>{[392,523,659].forEach(f=>T(f,0,.45,'sawtooth',.1));T(784,.25,.7,'sawtooth',.12)},
+  spider:()=>{Z(0,.18,.25,2500);T(1175,.12,.4,'sine',.2);T(1568,.2,.4,'sine',.15)},
+  iron:()=>{T(220,0,.7,'sawtooth',.1,880);T(1760,.65,.4,'sine',.18)},
+  avengers:()=>[392,494,587,784].forEach((f,i)=>{T(f,i*.14,.9,'sawtooth',.09);T(f/2,i*.14,.9,'triangle',.1)}),
+  batman:()=>{T(98,0,1.8,'sawtooth',.16);T(147,0,1.8,'sawtooth',.1);T(131,.6,1.4,'triangle',.12)}
+ };
+ (R[t]||bell)()}catch(e){}}
+let NEWSND='';
+function ringNew(){if(NEWSND.startsWith('http'))playUrl(NEWSND).then(ok=>{if(!ok)bell()});else bell()}
+async function keepAwake(){try{if('wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#bq2'))keepAwake()});
+const MI={shaker:'<path d="M8 9h8l-1 11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M9 9V6.5h6V9"/><path d="M10.5 6.5V4.5h3v2"/><path d="M8.6 14h6.8"/>',
+ stir:'<path d="M4 9h10v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M18 3l-6.5 13"/><circle cx="11" cy="17" r="1.3"/>',
+ build:'<path d="M6 5h12l-1.4 14a1 1 0 0 1-1 1H8.4a1 1 0 0 1-1-1z"/><rect x="9" y="9.5" width="3.6" height="3.6" rx=".8"/><rect x="12.6" y="13.4" width="3" height="3" rx=".8"/>',
+ blender:'<path d="M7 4h10l-1.6 11H8.6z"/><path d="M6 4h12"/><path d="M8.6 15h6.8v3.5H8.6z"/><path d="M12 8.5v3M10 10h4"/>',
+ muddle:'<path d="M12 3v10"/><path d="M8.5 13h7v3.5a3.5 3.5 0 0 1-7 0z"/><path d="M10 16.5h4"/>',
+ layer:'<path d="M7 4h10l-1 16H8z"/><path d="M7.4 9h9.2M7.8 14.4h8.4"/>',
+ def:'<path d="M5 6h14l-7 8z"/><path d="M12 14v6M9 20h6"/>'};
+const miSvg=k=>'<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">'+MI[k]+'</svg>';
+const methKinds=t=>{const s=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=[];
+ [['shaker',/shak|secou/],['stir',/mixing|melang|stir|cuill|remu/],['muddle',/pilon|muddl|ecras/],['blender',/blend|mixeur|frapp/],['layer',/layer|superpos|etag/],['build',/build|direct|dans le verre/]].forEach(([n,r])=>{if(r.test(s))k.push(n)});
+ return k.length?k.slice(0,3):(s?['def']:[])};
+const methIcons=t=>methKinds(t).map(miSvg).join('');
+const QTY=/^(\d+(?:[.,]\d+)?(?:\/\d+)?\s?(?:cl|ml|g|dash|gouttes?|cc|traits?|feuilles?|tranches?)?)\s+(.*)$/i;
+function openRecipe(o,redraw){const d=$('#rc'),c=RC[o.cocktail];
+ const rows=c&&c.rec&&c.rec.length?c.rec.map(x=>{const m=x.match(QTY);return '<div class="rl"><b>'+esc(m?m[1]:'')+'</b><span>'+esc(m?m[2]:x)+'</span></div>'}).join(''):'<p>Aucune recette enregistrée pour ce cocktail.</p>';
+ d.innerHTML='<h2 style="margin:0 0 4px">'+esc(o.cocktail)+'</h2><p style="margin:0 0 10px">pour <b>'+esc(o.name)+'</b>'+(c&&c.g&&c.g.length?' · Verre : '+esc(c.g.join(', ')):'')+'</p>'+(c&&c.meth?'<p class="mth">'+methIcons(c.meth)+'<span>Méthode : <b>'+esc(c.meth)+'</b></span></p>':'')+rows+'<p style="display:flex;gap:10px;margin:16px 0 0"><button class="p" id="rdy" style="flex:1;padding:14px">Prête ✓</button><button id="rcl">Fermer</button></p>';
+ $('#rcl').onclick=()=>d.close();
+ $('#rdy').onclick=async()=>{const r=await sb.from('orders').update({status:'ready',updated_at:new Date().toISOString()}).eq('id',o.id);if(r.error)alert(r.error.message);d.close();redraw()};
+ d.showModal()}
+const today=()=>new Date().toISOString().slice(0,10);
+const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+async function bar(){
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+ keepAwake();
+ const {data:st0}=await sb.from('settings').select('key,value').in('key',['orders_open','party_code','default_theme','ntfy_topic','daily_cocktail','daily_text','sound_new']);
+ const g=k=>((st0||[]).find(x=>x.key===k)||{}).value||'';
+ const {data:cs}=await sb.from('cocktails').select('*');RC={};(cs||[]).forEach(c=>RC[c.n]=c);
+ const {data:ing}=await sb.from('ingredients').select('name,in_stock');const out=(ing||[]).filter(i=>!i.in_stock);
+ NEWSND=g('sound_new');if(NEWSND.startsWith('http'))loadBuf(NEWSND);
+ const thn=((THL.find(x=>x[0]===g('default_theme'))||[0,'Aucune'])[1]);
+ $('#v').innerHTML='<div class="cd bar-top"><label class="sw2 big"><input id="oo" type="checkbox"'+(g('orders_open')==='1'?' checked':'')+'><i></i><span id="ol"></span></label><span class="grow"></span><label class="sw2"><input id="snd" type="checkbox" checked><i></i><span>Sonnerie</span></label><button type="button" id="tst">Tester</button></div>'
+ +'<div class="tiles"><div class="tl"><small>Nouvelles commandes</small><b id="t-p">0</b></div><button class="tl" data-go="stock"><small>Ingrédients épuisés</small><b>'+out.length+'</b><em>Voir le stock ›</em></button><button class="tl" data-go="reglages"><small>Ambiance</small><b>'+esc(thn)+'</b><em>Changer ›</em></button><button class="tl" data-go="reglages"><small>Code</small><b>'+esc(g('party_code')||'aucun')+'</b><em>Changer ›</em></button></div>'
+ +'<details class="cd" id="ck"><summary><b>Avant d’ouvrir</b><span class="cnt" id="ckc"></span></summary><div id="ckl"></div></details>'
+ +'<details class="cd" id="dly"><summary><b>Cocktail du jour</b></summary><label>Cocktail<select id="dc"><option value="">— Aucun —</option>'+Object.keys(RC).sort((x,y)=>x.localeCompare(y,'fr')).map(n=>'<option'+(g('daily_cocktail')===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label><label>Petit mot (facultatif)<input id="dtx" maxlength="60" placeholder="Le choix du barman" value="'+esc(g('daily_text'))+'"></label><p><button class="p" id="dsv">Enregistrer</button></p><p class="msg" id="dm"></p></details>'
+ +'<div id="bq2"></div><p class="vd"><button type="button" id="vdb">Vider les commandes terminées</button> <small id="vdm"></small></p><dialog id="rc"></dialog>';
+ $('#dly').open=!!g('daily_cocktail');
+ $('#vdb').onclick=async()=>{const c=await sb.from('orders').select('id',{count:'exact',head:true}).in('status',['done','cancel']);if(c.error){$('#vdm').textContent=c.error.message;return}const n=c.count||0;if(!n){$('#vdm').textContent='Aucune commande terminée à vider.';return}if(!confirm('Supprimer définitivement '+n+' commande(s) terminée(s) ou annulée(s) ?\nLe bilan de soirée ne les comptera plus.'))return;const r=await sb.from('orders').delete().in('status',['done','cancel']);$('#vdm').textContent=r.error?'Erreur : '+r.error.message:n+' commande(s) supprimée(s).'};
+ $('#dsv').onclick=async()=>{let e='';for(const [k,v] of [['daily_cocktail',$('#dc').value],['daily_text',$('#dtx').value.trim()]]){const r=await sb.from('settings').upsert({key:k,value:v});if(r.error)e=r.error.message}$('#dm').textContent=e?'Erreur : '+e+' (as-tu lancé daily.sql ?)':'Enregistré.'};
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go==='stock'?go('bar','stock'):go('reglages','general'));
+ const ckItems=()=>{const t=today();return [
+  ['Code de la soirée défini',!!g('party_code'),()=>go('reglages','general')],
+  ['Ambiance du jour choisie',!!g('default_theme'),()=>go('reglages','general')],
+  ['Stock vérifié aujourd’hui',lsg('ck_stock')===t,null,'ck_stock'],
+  ['Sonnerie testée aujourd’hui',lsg('ck_sound')===t,null,'ck_sound'],
+  ['Notifications du bar configurées',!!g('ntfy_topic'),()=>go('reglages','notifs')],
+  ['Commandes ouvertes',$('#oo').checked,null]]};
+ const ckDraw=()=>{const L=ckItems(),n=L.filter(x=>x[1]).length;$('#ckc').textContent=n+'/'+L.length;
+  $('#ckl').innerHTML=L.map((x,i)=>'<div class="ck2'+(x[1]?' ok':'')+'"><span class="st">'+(x[1]?'✓':'')+'</span><span class="lb">'+x[0]+'</span>'+(x[1]?'':(x[3]?'<button data-m="'+i+'">Marquer fait</button>':(x[2]?'<button data-a="'+i+'">Régler</button>':'')))+'</div>').join('');
+  $('#ckl').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{lss(L[+b.dataset.m][3],today());ckDraw()});
+  $('#ckl').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>L[+b.dataset.a][2]());
+  if(!$('#ck').dataset.init){$('#ck').dataset.init=1;$('#ck').open=n<L.length}};
+ const lab=()=>{$('#ol').textContent=$('#oo').checked?'Commandes ouvertes':'Commandes fermées'};lab();ckDraw();
+ $('#tst').onclick=()=>{ringNew();lss('ck_sound',today());ckDraw()};
+ $('#oo').onchange=async e=>{const r=await sb.from('settings').upsert({key:'orders_open',value:e.target.checked?'1':'0'});if(r.error){alert(r.error.message);e.target.checked=!e.target.checked}lab();ckDraw()};
+ await board()}
+let BF='all';
+const sndOn=()=>{const e=$('#snd');return !e||e.checked};
+const meName=()=>{let n=(lsg('bar_me')||'').trim();if(!n){n=(prompt('Ton prénom (affiché sur les commandes que tu prends) :')||'').trim().slice(0,20);if(n)lss('bar_me',n)}return n||'Barman'};
+async function barLite(){clearInterval(barT);
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+ keepAwake();
+ const {data:cs}=await sb.from('cocktails').select('*');RC={};(cs||[]).forEach(c=>RC[c.n]=c);
+ app.innerHTML='<header class="top"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9zM12 13v7M8 20h8"/></svg></span><div class="ttl"><b>Carte des cocktails</b><small>Bar · commandes</small></div><button class="ghost" id="o">Déconnexion</button></header><main class="wrap"><div class="cd bar-top"><label class="sw2"><input id="snd" type="checkbox" checked><i></i><span>Sonnerie</span></label><span class="grow"></span><button type="button" id="tst">Tester</button></div><div id="bq2"></div><dialog id="rc"></dialog></main>';
+ $('#o').onclick=out;$('#tst').onclick=()=>ringNew();
+ seen=null;await board()}
+async function board(){
+ const mins=o=>Math.floor((Date.now()-new Date(o.created_at))/60000);
+ const ago=o=>mins(o)<1?'à l’instant':'il y a '+mins(o)+' min';
+ const btn=(k,o)=>{const me=lsg('bar_me')||'',other=o.taken_by&&o.taken_by!==me;
+  if(k==='new')return '<button class="p" data-s="prep" data-i="'+o.id+'">Préparer</button>';
+  if(k==='prep')return '<button data-r="'+o.id+'">Recette</button>'+(other?'<button data-s="take" data-i="'+o.id+'">Reprendre</button>':'<button class="p" data-s="ready" data-i="'+o.id+'">Prête</button>');
+  return '<button class="p" data-s="done" data-i="'+o.id+'">Servie</button>'};
+ const draw=async()=>{const {data,error}=await sb.from('orders').select('*').in('status',['new','prep','ready']).order('created_at');
+  if(error){$('#bq2').innerHTML='<p>Erreur : '+esc(error.message)+'</p>';return}
+  const ME0=lsg('bar_me')||'';const L=(data||[]).filter(o=>BF!=='mine'||!o.taken_by||o.taken_by===ME0);const tp=$('#t-p');if(tp)tp.textContent=L.filter(o=>o.status==='new').length;
+  if(seen&&sndOn()&&L.some(o=>o.status==='new'&&!seen.has(o.id)))ringNew();
+  seen=new Set(L.map(o=>o.id));
+  const col=k=>{const l=L.filter(o=>o.status===k);return '<section class="col st-'+k+'"><h2>'+ST[k]+' <span class="bd">'+l.length+'</span></h2>'+(l.length?l.map(o=>'<div class="oc'+(k!=='ready'&&mins(o)>=10?' late':'')+'"><div class="who">'+esc(o.name)+(o.soiree?' <small style="font-weight:400;opacity:.7">· '+esc(o.soiree)+'</small>':'')+'</div><div class="what">'+esc(o.cocktail)+'</div><div class="ago">'+ago(o)+'</div>'+(o.taken_by?'<div class="tk'+(o.taken_by===ME0?' me':'')+'">'+(o.taken_by===ME0?'Pris par toi':'Pris par '+esc(o.taken_by))+'</div>':'')+(o.note?'<div class="nt">« '+esc(o.note)+' »</div>':'')+'<div class="acts">'+btn(k,o)+'<button class="ic" data-s="cancel" data-i="'+o.id+'" aria-label="Annuler">✕</button></div></div>').join(''):'<p class="mute empty">Aucune commande.</p>')+'</section>'};
+  $('#bq2').innerHTML='<div class="bfl"><div class="sg"><button data-bf="all" class="'+(BF==='all'?'on':'')+'">Toutes</button><button data-bf="mine" class="'+(BF==='mine'?'on':'')+'">À moi + libres</button></div><small>Tu es <b>'+esc(ME0||'—')+'</b> · <a href="#" data-chg>changer</a></small></div><div class="kan">'+['new','prep','ready'].map(col).join('')+'</div>';
+  $('#bq2').querySelectorAll('[data-bf]').forEach(b=>b.onclick=()=>{BF=b.dataset.bf;draw()});
+  $('#bq2').querySelectorAll('[data-chg]').forEach(b=>b.onclick=e=>{e.preventDefault();const n=(prompt('Ton prénom :',lsg('bar_me')||'')||'').trim().slice(0,20);if(n){lss('bar_me',n);draw()}});
+  $('#bq2').querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const s=b.dataset.s,id=b.dataset.i,now=new Date().toISOString();
+   if(s==='cancel'&&!confirm('Annuler cette commande ?'))return;
+   let r;
+   if(s==='prep'){const me=meName();r=await sb.from('orders').update({status:'prep',taken_by:me,updated_at:now}).eq('id',id).eq('status','new').select();
+    if(!r.error&&!(r.data&&r.data.length)){alert('Cette commande vient d’être prise par quelqu’un d’autre.');await draw();return}}
+   else if(s==='take'){if(!confirm('Reprendre cette commande ?'))return;r=await sb.from('orders').update({taken_by:meName(),updated_at:now}).eq('id',id)}
+   else r=await sb.from('orders').update({status:s,updated_at:now}).eq('id',id);
+   if(r.error){alert(r.error.message);return}
+   await draw();if(s==='prep')openRecipe(L.find(x=>String(x.id)===id)||{},draw)});
+  $('#bq2').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRecipe(L.find(x=>String(x.id)===b.dataset.r)||{},draw))};
+ seen=null;await draw();clearInterval(barT);barT=setInterval(()=>{if($('#bq2'))draw();else clearInterval(barT)},5000)}
+async function reglSauv(){
+ const {data,error}=await sb.from('backups').select('id,created_at,kind').order('created_at',{ascending:false}).limit(30);
+ if(error){$('#v').innerHTML='<div class="cd"><p>Sauvegardes indisponibles.</p><p class="mute">'+esc(error.message)+' (as-tu lancé evolutions.sql ?)</p></div>';return}
+ const fmt=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}),KL={auto:'Automatique',manuel:'Manuelle'};
+ $('#v').innerHTML='<div class="cd"><h2 style="margin-top:0">Sauvegardes</h2><p class="mute">Une copie de ta carte (cocktails, ingrédients, réglages, soirées, avis) est faite automatiquement chaque nuit et gardée 14 jours. Tu peux en lancer une maintenant et la télécharger sur ton téléphone.</p><p><button class="p" id="bk1">Sauvegarder maintenant</button> <small id="bkm"></small></p></div>'
+ +'<div class="cd">'+((data||[]).map(x=>'<div class="row"><span><b>'+fmt(x.created_at)+'</b> <small>'+(KL[x.kind]||esc(x.kind))+'</small></span><button data-d="'+x.id+'">Télécharger</button></div>').join('')||'<p class="mute">Aucune sauvegarde pour le moment.</p>')+'</div>'
+ +'<p class="mute">Le fichier téléchargé contient ton code de soirée et le nom de ton canal de notification : garde-le privé.</p>';
+ $('#bk1').onclick=async()=>{$('#bkm').textContent='En cours…';const r=await sb.rpc('backup_now');if(r.error){$('#bkm').textContent='Erreur : '+r.error.message;return}reglSauv()};
+ $('#v').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const r=await sb.from('backups').select('data,created_at').eq('id',b.dataset.d).single();if(r.error||!r.data){alert(r.error?r.error.message:'Introuvable');return}
+  const d=new Date(r.data.created_at),p=n=>String(n).padStart(2,'0'),name='carte-cocktails-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'h'+p(d.getMinutes())+'.json';
+  const u=URL.createObjectURL(new Blob([JSON.stringify(r.data.data,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)})}
+async function avis(){const {data}=await sb.from('comments').select('*').order('created_at',{ascending:false}).limit(100);
+ $('#v').innerHTML='<div class="cd">'+(data&&data.length?data.map(x=>'<div class="row"><span><b>'+esc(x.pseudo)+'</b> <small>sur '+esc(x.cocktail)+'</small><br>'+esc(x.body)+'</span><button class="ic" data-i="'+x.id+'" aria-label="Supprimer">✕</button></div>').join(''):'<p class="mute">Aucun avis pour le moment.</p>')+'</div>';
+ $('#v').querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer cet avis ?'))return;await sb.from('comments').delete().eq('id',b.dataset.i);avis()})}
+const THL=[['','Aucune (chaque invité garde son choix)'],['auto','Bouteille'],['speakeasy','Speakeasy'],['riviera','Riviera'],['rose','Rosé'],['tiki','Tiki exotique'],['deco','Noir et or'],['japon','Japon'],['ardoise','Ardoise de bar'],['neon','Néon 80s'],['med','Méditerranée'],['jardin','Jardin botanique'],['western','Western'],['pirate','Pirate'],['retro','Rétro 70s'],['halloween','Halloween'],['noel','Noël'],['nouvelan','Nouvel An'],['valentin','Saint-Valentin'],['zelda','Zelda'],['gta6','GTA VI'],['sonic','Sonic'],['mario','Mario'],['exp33','Expedition 33'],['p5','Persona 5'],['ff7','Final Fantasy VII'],['pokemon','Pokémon'],['marvel','Marvel'],['spider','Spider-Man'],['iron','Iron Man'],['avengers','Avengers'],['batman','Batman'],['nintendo','Nintendo'],['ps5','PlayStation 5'],['stranger','Stranger Things'],['starwars','Star Wars'],['lotr','Seigneur des anneaux']];
+const opt2=(v,l,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>';
+const gset=(data,k)=>((data||[]).find(x=>x.key===k)||{}).value||'';
+async function reglGeneral(){const {data}=await sb.from('settings').select('key,value').in('key',['party_code','default_theme','default_layout']);const g=k=>gset(data,k);
+ $('#v').innerHTML='<div class="cd"><h2>Code de la soirée</h2><p class="mute">Les invités doivent le saisir pour commenter et commander. Laisse vide pour ne rien demander.</p><input id="c" value="'+esc(g('party_code'))+'"><p><button class="p" id="s">Enregistrer</button></p><p class="msg" id="m"></p></div><div class="cd"><h2>Ambiance par défaut</h2><p class="mute">Les invités arrivent avec cette ambiance et peuvent en choisir une autre. Change-la à chaque soirée : elle remplace le choix précédent de chacun.</p><select id="dt">'+THL.map(([k,l])=>opt2(k,esc(l),g('default_theme'))).join('')+'</select><p><button class="p" id="sd">Enregistrer</button></p><p class="msg" id="md"></p></div><div class="cd"><h2>Présentation de la carte</h2><p class="mute">Comment les cocktails s’affichent à l’arrivée des invités : en liste, en grille visuelle ou en lignes compactes. Chacun peut changer avec les boutons de la carte. Une soirée peut avoir sa propre présentation.</p><select id="dl">'+[['','Liste (par défaut)'],['grid','Grille visuelle'],['compact','Compacte']].map(([k,l])=>opt2(k,l,g('default_layout'))).join('')+'</select><p><button class="p" id="sl2">Enregistrer</button></p><p class="msg" id="ml"></p></div>';
+ $('#s').onclick=async()=>{const r=await sb.from('settings').upsert({key:'party_code',value:$('#c').value.trim()});$('#m').textContent=r.error?r.error.message:'Code enregistré.'};
+ $('#sl2').onclick=async()=>{const r=await sb.from('settings').upsert({key:'default_layout',value:$('#dl').value});$('#ml').textContent=r.error?'Erreur : '+r.error.message:'Présentation enregistrée.'};
+ $('#sd').onclick=async()=>{const r=await sb.from('settings').upsert({key:'default_theme',value:$('#dt').value});$('#md').textContent=r.error?'Erreur : '+r.error.message+' (as-tu lancé themes.sql ?)':'Ambiance enregistrée.'}}
+function cutPixels(p,w,h,tol){
+ const wh=(k,t)=>p[k*4+3]<10||(p[k*4]>255-t&&p[k*4+1]>255-t&&p[k*4+2]>255-t);
+ const seen=new Uint8Array(w*h),st=[];
+ const push=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;const k=y*w+x;if(seen[k]||!wh(k,tol))return;seen[k]=1;st.push(k)};
+ for(let i=0;i<w;i++){push(i,0);push(i,h-1)}for(let j=0;j<h;j++){push(0,j);push(w-1,j)}
+ while(st.length){const k=st.pop(),x=k%w,y=(k-x)/w;p[k*4+3]=0;push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1)}
+ const rm=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x;if(p[k*4+3]===0||!wh(k,tol+30))continue;if((x>0&&p[(k-1)*4+3]===0)||(x<w-1&&p[(k+1)*4+3]===0)||(y>0&&p[(k-w)*4+3]===0)||(y<h-1&&p[(k+w)*4+3]===0))rm.push(k)}
+ rm.forEach(k=>{p[k*4+3]=0})}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('image illisible'));i.src=src})}
+async function cutBg(src,tol){const im=await loadImg(src),w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h);cutPixels(d.data,w,h,tol);x.putImageData(d,0,0);
+ let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d.data[(j*w+i)*4+3]>0){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+ if(x1<0)throw new Error('image vide après détourage');
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+ return new Promise(r=>o.toBlob(r,'image/png'))}
+async function reglImages(){const {data}=await sb.from('settings').select('key,value').in('key',['theme_assets']);let A={};try{A=JSON.parse(gset(data,'theme_assets')||'{}')}catch(e){}
+ $('#v').innerHTML='<div class="cd"><h2>Personnages et images des ambiances</h2><p class="mute">Ajoute tes propres petites images (PNG, GIF ou WebP, 1 Mo maximum chacune, 8 au plus par ambiance) : elles se posent en rangée sur la bannière de l’ambiance choisie, avec un rendu pixel net. Idéal pour des sprites ou des mascottes.</p><select id="it">'+THL.slice(1).map(([k,l])=>opt2(k,esc(l),'')).join('')+'</select><div id="ith" class="thumbs"></div>'
+ +'<label class="sw2"><input type="checkbox" id="ibg" checked><i></i><span>Retirer automatiquement le fond blanc</span></label><label>Sensibilité du détourage<input type="range" id="itol" min="10" max="90" value="40"></label><p class="mute">Les GIF animés deviennent une image fixe quand le fond est retiré : décoche l’option pour garder l’animation (le fond doit alors déjà être transparent). Un damier gris apparaît derrière une image transparente.</p>'
+ +'<label>Ajouter des images<input id="ifile" type="file" accept="image/png,image/gif,image/webp,image/jpeg" multiple></label><p><button class="p" id="isv">Enregistrer</button></p><p class="msg" id="imsg"></p></div>';
+ const persist=async()=>{const r=await sb.from('settings').upsert({key:'theme_assets',value:JSON.stringify(A)});if(r.error)throw r.error};
+ const show=()=>{const t=$('#it').value;$('#ith').innerHTML=(A[t]||[]).map((u,i)=>'<div class="th2"><img src="'+esc(u)+'" alt=""><button class="ic" data-d="'+i+'" aria-label="Retirer">✕</button><button class="cut" data-c="'+i+'">Détourer</button></div>').join('')||'<p class="mute">Aucune image pour cette ambiance.</p>';
+  $('#ith').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{A[t].splice(+b.dataset.d,1);show()});
+  $('#ith').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{try{const i=+b.dataset.c,blob=await cutBg(A[t][i],+$('#itol').value),p=t+'/'+Date.now()+'-cut.png';const r=await sb.storage.from('themes').upload(p,blob,{contentType:'image/png'});if(r.error)throw r.error;A[t][i]=sb.storage.from('themes').getPublicUrl(p).data.publicUrl;await persist();show();$('#imsg').textContent='Fond retiré.'}catch(e){$('#imsg').textContent='Impossible de traiter cette image ('+((e&&e.message)||e)+'). Réimporte le fichier d’origine avec l’option activée.'}})};
+ $('#it').onchange=show;show();
+ $('#isv').onclick=async()=>{try{const t=$('#it').value,files=[...$('#ifile').files];A[t]=A[t]||[];if(A[t].length+files.length>8)throw new Error('8 images maximum par ambiance.');
+  for(const [i,f] of files.entries()){if(f.size>1048576)throw new Error('« '+f.name+' » dépasse 1 Mo.');let blob=f,ct=f.type||'image/png',ext=((f.name.split('.').pop()||'png')+'').toLowerCase().replace(/[^a-z0-9]/g,'')||'png';
+   if($('#ibg').checked){blob=await cutBg(URL.createObjectURL(f),+$('#itol').value);ct='image/png';ext='png'}
+   const p=t+'/'+Date.now()+'-'+i+'.'+ext;const r=await sb.storage.from('themes').upload(p,blob,{contentType:ct});if(r.error)throw r.error;A[t].push(sb.storage.from('themes').getPublicUrl(p).data.publicUrl)}
+  await persist();$('#ifile').value='';show();$('#imsg').textContent='Enregistré.'}catch(e){const m=(e&&e.message)||String(e);$('#imsg').textContent=/^(8 images|«)/.test(m)?m:'Erreur : '+m+' (as-tu lancé themeimg.sql ?)'}}}
+async function reglNotifs(){const {data}=await sb.from('settings').select('key,value').in('key',['ntfy_topic']);
+ $('#v').innerHTML='<div class="cd"><h2>Notifications du bar</h2><p class="mute">Reçois une notification sur ton téléphone ou ta tablette à chaque nouvelle commande, même écran verrouillé, grâce à l’appli gratuite <b>ntfy</b>. 1) Installe l’appli ntfy. 2) Dans l’appli, abonne-toi au nom secret ci-dessous. 3) Enregistre, puis envoie un test.</p><div class="tb"><input id="nt" placeholder="Nom secret (ex. bar-k3j9x2)" value="'+esc(gset(data,'ntfy_topic'))+'"><button id="ng">Générer</button></div><p><button class="p" id="ns">Enregistrer</button> <button id="nx">Envoyer un test</button></p><p class="msg" id="nm"></p></div>';
+ $('#ng').onclick=()=>{const al='abcdefghijkmnpqrstuvwxyz23456789';let s='bar-';crypto.getRandomValues(new Uint32Array(14)).forEach(x=>{s+=al[x%al.length]});$('#nt').value=s};
+ $('#ns').onclick=async()=>{const r=await sb.from('settings').upsert({key:'ntfy_topic',value:$('#nt').value.trim()});$('#nm').textContent=r.error?'Erreur : '+r.error.message:'Enregistré. Les nouvelles commandes seront notifiées (as-tu lancé ntfy.sql ?).'};
+ $('#nx').onclick=async()=>{const t=$('#nt').value.trim();if(!t){$('#nm').textContent='Saisis ou génère d’abord un nom secret.';return}try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(t),{method:'POST',headers:{'Title':'Test de la carte','Priority':'4'},body:'Si tu vois ceci, les notifications du bar fonctionnent.'});$('#nm').textContent=r.ok?'Test envoyé : regarde ton appli ntfy.':'Échec de l’envoi du test.'}catch(e){$('#nm').textContent='Échec de l’envoi du test.'}}}
+async function reglSons(){const {data}=await sb.from('settings').select('key,value').in('key',['sound_new','sound_ready']);const g=k=>gset(data,k);
+ const sn=g('sound_new'),sr=g('sound_ready'),mn=sn.startsWith('http')?'file':'bell',mr=sr.startsWith('http')?'file':(sr==='bell'?'bell':'theme');
+ $('#v').innerHTML='<div class="cd"><h2>Sons</h2><h3 style="margin-top:0">Au bar : nouvelle commande</h3><select id="mn">'+opt2('bell','Cloche de restaurant',mn)+opt2('file','Mon fichier audio',mn)+'</select><div id="fn1w"'+(mn==='file'?'':' hidden')+'><label>Fichier audio (mp3, 2 Mo maximum)<input id="fn1" type="file" accept="audio/*"></label><p class="mute">'+(sn.startsWith('http')?'Un fichier est déjà enregistré : choisis-en un autre pour le remplacer.':'')+'</p></div>'
+ +'<h3>Chez l’invité : commande prête</h3><select id="mr">'+opt2('theme','Un son différent selon l’ambiance',mr)+opt2('bell','Cloche de restaurant',mr)+opt2('file','Mon fichier audio',mr)+'</select><div id="fn2w"'+(mr==='file'?'':' hidden')+'><label>Fichier audio (mp3, 2 Mo maximum)<input id="fn2" type="file" accept="audio/*"></label><p class="mute">'+(sr.startsWith('http')?'Un fichier est déjà enregistré : choisis-en un autre pour le remplacer.':'')+'</p></div>'
+ +'<p><button class="p" id="ss">Enregistrer les sons</button> <button id="tn">Tester le son du bar</button> <button id="tr">Tester le son invité</button></p><p class="msg" id="ms"></p><h3>Écouter les sons des ambiances</h3><div class="chips" id="pv"></div></div>';
+ $('#mn').onchange=()=>{$('#fn1w').hidden=$('#mn').value!=='file'};$('#mr').onchange=()=>{$('#fn2w').hidden=$('#mr').value!=='file'};
+ const fu=(inp,cur)=>inp.files[0]?URL.createObjectURL(inp.files[0]):(cur.startsWith('http')?cur:'');
+ $('#tn').onclick=()=>{if($('#mn').value==='file'){const u=fu($('#fn1'),sn);if(!u){$('#ms').textContent='Choisis d’abord un fichier.';return}playUrl(u)}else bell()};
+ $('#tr').onclick=()=>{const m=$('#mr').value;if(m==='file'){const u=fu($('#fn2'),sr);if(!u){$('#ms').textContent='Choisis d’abord un fichier.';return}playUrl(u)}else if(m==='bell')bell();else playTheme('tiki')};
+ $('#pv').innerHTML=THL.slice(1).map(([k,l])=>'<button class="chip" data-th="'+k+'">▶ '+esc(l)+'</button>').join('');
+ $('#pv').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>playTheme(b.dataset.th));
+ const up=async(inp,key)=>{const f=inp.files[0];if(!f)return null;if(f.size>2097152)throw new Error('Fichier trop lourd (2 Mo maximum).');const ext=((f.name.split('.').pop()||'mp3')+'').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3';const p=key+'.'+ext;const r=await sb.storage.from('sounds').upload(p,f,{upsert:true,contentType:f.type||'audio/mpeg'});if(r.error)throw r.error;return sb.storage.from('sounds').getPublicUrl(p).data.publicUrl+'?v='+Date.now()};
+ $('#ss').onclick=async()=>{try{let vn='bell',vr=$('#mr').value;
+  if($('#mn').value==='file'){vn=(await up($('#fn1'),'nouvelle-commande'))||(sn.startsWith('http')?sn:'');if(!vn)throw new Error('Choisis un fichier pour le son du bar.')}
+  if(vr==='file'){vr=(await up($('#fn2'),'commande-prete'))||(sr.startsWith('http')?sr:'');if(!vr)throw new Error('Choisis un fichier pour le son invité.')}
+  for(const [k,v] of [['sound_new',vn],['sound_ready',vr]]){const r=await sb.from('settings').upsert({key:k,value:v});if(r.error)throw r.error}
+  $('#ms').textContent='Sons enregistrés.'}catch(e){const m=(e&&e.message)||String(e);$('#ms').textContent=/^(Choisis|Fichier trop)/.test(m)?m:'Erreur : '+m+' (as-tu lancé sounds.sql ?)'}}}
+async function likes(){const [c,l]=await Promise.all([sb.from('cocktails').select('n'),sb.rpc('like_counts')]);
+ const m={};(l.data||[]).forEach(x=>m[x.cocktail]=Number(x.total));
+ const r=(c.data||[]).map(x=>[x.n,m[x.n]||0]).sort((p,q)=>q[1]-p[1]||p[0].localeCompare(q[0],'fr')),mx=r.length&&r[0][1]?r[0][1]:1;
+ $('#v').innerHTML='<div class="cd"><h2>Total : '+r.reduce((s,x)=>s+x[1],0)+' likes</h2>'+r.map(x=>'<div class="lk"><span class="nm">'+esc(x[0])+'</span><div class="bar2"><i style="width:'+(x[1]/mx*100)+'%"></i></div><b>'+x[1]+'</b></div>').join('')+'</div>'}
+init();
+</script></body></html>
