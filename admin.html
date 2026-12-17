@@ -98,6 +98,11 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .cr .gr small{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.cr .gr small .vi{width:14px;height:14px}.cth{display:flex;gap:7px;margin-top:3px;color:var(--mute)}.cth .vi{width:15px;height:15px}
 .cr .cst{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;max-width:44%}.cr .tag{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cr .tag.bad{background:#FBE4E1;color:#A5281B;border-color:#F2B8B1}.cr .tag.ok{background:#DCF0E5;color:#1F6B47;border-color:#AEDAC3}.cr.offc{opacity:.6}
 .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(127,127,127,.3);margin-left:3px}.dots.s1 i:nth-child(1),.dots.s2 i:nth-child(-n+2),.dots.s3 i{background:#A9822F}
+.igd{width:min(92vw,520px);border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--card);color:var(--ink)}.igd::backdrop{background:rgba(0,0,0,.45)}
+.igt{display:flex;gap:8px;flex-wrap:wrap}.igt input{flex:1 1 100%;min-width:0}.igt button{flex:1}.igsum{margin:10px 0 6px;font-size:.95rem}
+.igl{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.igi{display:flex!important;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:400;cursor:pointer}.igi:last-child{border-bottom:0}.igi input{width:19px!important;height:19px;margin:0;flex:none}
+.igf{display:flex;gap:10px;margin-top:14px}.igf button{flex:1}.igf .p{flex:2}.igf button:disabled{opacity:.5}
+.igh{display:flex;justify-content:space-between;align-items:center;gap:10px}.igh button{width:38px;height:38px;padding:0;border-radius:50%;flex:none}
 </style></head><body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
@@ -128,7 +133,7 @@ const VI={long:'<path d="M8 6h8l-1 14H9z"/><path d="M13 3l1.5 3"/><path d="M8.6 
  bubbles:'<circle cx="9" cy="15" r="3.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="16" cy="17.5" r="1.3"/>',
  cherry:'<circle cx="8" cy="16.5" r="3.2"/><circle cx="16.5" cy="16.5" r="3"/><path d="M8 13.3C9 8.5 12 6 15.5 5M16.5 13.5c-.5-4.5-1-6.5-1-8.5"/>',
  flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3 0-5 1-8z"/>',
- peel:'<path d="M5 8c4-3 9-2 12 1s2 8-2 10"/><path d="M5 8l2 4"/>',
+ peel:'<circle cx="12" cy="12" r="8"/><path d="M8.5 10l2.5 1.5-2.5 1.5M15.5 10L13 11.5l2.5 1.5"/><path d="M8.8 16.4q1.6-1.6 3.2 0t3.2 0"/>',
  palm:'<path d="M12 21V11"/><path d="M12 11C9 7 5 8 4 10M12 11c3-4 7-3 8-1M12 11c-1-4 1-7 4-8M12 11c1-4-1-7-4-8"/>',
  chili:'<path d="M16 6c3 4 1 11-9 13 5-3 6-8 5-11z"/><path d="M16 6l1.5-2.5"/>',
  cloud:'<path d="M7 17a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 10.5 3.3 3.3 0 0 1 17 17z"/>',
@@ -290,12 +295,12 @@ async function fuse(o,n){
  if(r.error)return r.error.message;
  r=await sb.from('ingredients').delete().eq('name',o);return r.error?r.error.message:''}
 async function soirees(){window.SOP=window.SOP||{};
- const [s,c]=await Promise.all([sb.from('soirees').select('*').order('created_at',{ascending:false}),sb.from('cocktails').select('n,fam,alc,thm').order('n')]);
+ const [s,c,igr]=await Promise.all([sb.from('soirees').select('*').order('created_at',{ascending:false}),sb.from('cocktails').select('n,fam,alc,thm,ing,off').order('n'),sb.from('ingredients').select('name,optional,in_stock')]);
  if(s.error){$('#v').innerHTML='<div class="cd"><p>Rubrique indisponible : lance d’abord le script soirees.sql dans Supabase.</p><p class="mute">'+esc(s.error.message)+'</p></div>';return}
  const K=(c.data||[]).slice().sort((a,b)=>a.n.localeCompare(b.n,'fr')),base=location.origin+location.pathname.replace(/[^/]*$/,''),lk=x=>base+'?s='+encodeURIComponent(x.slug);
  const uniq=k=>[...new Set(K.flatMap(x=>x[k]||[]))].sort((a,b)=>a.localeCompare(b,'fr')),opts=(l,t)=>'<option value="">'+t+'</option>'+l.map(v=>'<option>'+esc(v)+'</option>').join('');
  const ST={};
- $('#v').innerHTML='<div class="cd"><h2 style="margin-top:0">Nouvelle soirée</h2><div class="row2a"><input id="soireeName" maxlength="40" placeholder="Nom (ex. Chez Marie)"><button type="button" id="sa">Créer</button></div></div>'
+ $('#v').innerHTML='<div class="cd"><h2 style="margin-top:0">Nouvelle soirée</h2><div class="row2a"><input id="soireeName" maxlength="40" placeholder="Nom (ex. Chez Marie)"><button type="button" id="sa">Créer</button></div><p style="margin:10px 0 0"><button type="button" id="sing">Créer d’après les ingrédients disponibles…</button></p></div>'
  +((s.data||[]).map(x=>{ST[x.slug]={sel:new Set(x.cocktails||[]),off:new Set(x.indispos||[])};return '<details class="cd sec" data-sl="'+esc(x.slug)+'"'+(SOP[x.slug]?' open':'')+'><summary><span>'+esc(x.name)+'</span><small class="cnt"></small></summary>'
  +'<label>Code de la soirée (vide = aucun)<input class="sc" value="'+esc(x.code||'')+'"></label>'
  +'<label>Présentation de la carte<select class="sly">'+[['','Par défaut'],['list','Liste'],['grid','Grille visuelle'],['compact','Compacte']].map(([k,l])=>'<option value="'+k+'"'+((x.layout||'')===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
@@ -303,11 +308,30 @@ async function soirees(){window.SOP=window.SOP||{};
  +'<p class="pl">Cocktails de la soirée <b class="cnt2"></b></p>'
  +'<input class="fq" type="search" placeholder="Rechercher un cocktail ou un ingrédient…">'
  +'<div class="sf"><select class="ff">'+opts(uniq('fam'),'Famille')+'</select><select class="fa">'+opts(uniq('alc'),'Alcool')+'</select><select class="ft">'+opts(uniq('thm'),'Saveur')+'</select></div>'
- +'<div class="sg"><button type="button" class="vm">Sélectionnés</button><button type="button" class="ca">Cocher les affichés</button><button type="button" class="cn">Décocher les affichés</button></div>'
+ +'<div class="sg"><button type="button" class="vm">Sélectionnés</button><button type="button" class="ca">Cocher les affichés</button><button type="button" class="cn">Décocher les affichés</button><button type="button" class="sig">D’après les ingrédients…</button></div>'
  +'<div class="sk"></div>'
  +'<p class="pl">Lien à partager</p><input readonly class="sl" value="'+esc(lk(x))+'">'
  +'<p><button type="button" class="p ssv">Enregistrer</button> <button type="button" class="scp">Copier le lien</button> <button type="button" class="sdl">Supprimer</button></p>'
- +'<img alt="QR code" width="160" height="160" src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data='+encodeURIComponent(lk(x))+'"></details>'}).join('')||'<p class="mute">Aucune soirée pour le moment.</p>');
+ +'<img alt="QR code" width="160" height="160" src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data='+encodeURIComponent(lk(x))+'"></details>'}).join('')||'<p class="mute">Aucune soirée pour le moment.</p>')+'<dialog id="ig" class="igd"><div class="igh"><h2 style="margin:0">Ingrédients disponibles</h2><button type="button" id="igcl" aria-label="Fermer">✕</button></div><p class="mute" style="margin:6px 0 10px">Cochez ce dont vous disposerez (chez vous, chez l’hôte, ce que vous apportez). Les variantes d’un même alcool (rhum blanc, ambré, jamaïcain…) sont regroupées : « Rhum » suffit.</p><div class="igt"><input id="igq" type="search" placeholder="Rechercher un ingrédient…"><button type="button" id="igs">Partir de mon stock</button><button type="button" id="igc">Tout décocher</button></div><div class="igsum"><div id="igsum"></div><div id="igsug" class="mute"></div></div><div id="igl" class="igl"></div><div class="igf"><button type="button" id="igx">Annuler</button><button type="button" class="p" id="igok">Valider</button></div></dialog>';
+ const GRP=[[/^rhum\b/i,'Rhum'],[/^(whisky|rye|scotch|bourbon)\b/i,'Whisky'],[/^vodka$/i,'Vodka'],[/^gin$/i,'Gin'],[/^(pastis|ricard)\b/i,'Pastis'],[/^bière\b/i,'Bière']],igKey=n=>{const g=GRP.find(x=>x[0].test(n));return g?g[1]:n},GKEYS=new Set(GRP.map(x=>x[1]));
+ const IG=(igr&&igr.data)||[],OPTN=new Set(IG.filter(i=>i.optional).map(i=>i.name)),ALLN=[...new Set(IG.filter(i=>!i.optional).map(i=>igKey(i.name)))].sort((x,y)=>x.localeCompare(y,'fr'));
+ let IGSEL=new Set((()=>{try{return JSON.parse(localStorage.getItem('ig_sel')||'[]').map(igKey)}catch(e){return[]}})()),igCb=null;
+ const igMiss=c=>(c.ing||[]).filter(i=>!IGSEL.has(igKey(i))&&!OPTN.has(i)),igOk=()=>K.filter(c=>!c.off&&(c.ing||[]).length&&!igMiss(c).length),igSave=()=>localStorage.setItem('ig_sel',JSON.stringify([...IGSEL]));
+ const igDraw=()=>{const q=(($('#igq').value)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  $('#igl').innerHTML=ALLN.filter(n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)).map(n=>'<label class="igi"><input type="checkbox" data-n="'+esc(n)+'"'+(IGSEL.has(n)?' checked':'')+'><span>'+esc(n)+(GKEYS.has(n)?' <small class="mute">(tous types)</small>':'')+'</span></label>').join('')||'<p class="mute" style="padding:10px">Aucun ingrédient.</p>';
+  const ok=igOk(),one={};K.forEach(c=>{if(c.off||!(c.ing||[]).length)return;const m=igMiss(c);if(m.length===1)one[m[0]]=(one[m[0]]||0)+1});
+  const top=Object.entries(one).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'fr')).slice(0,3);
+  $('#igsum').innerHTML=IGSEL.size?'<b>'+ok.length+'</b> cocktail'+(ok.length>1?'s':'')+' réalisable'+(ok.length>1?'s':'')+' sur '+K.length:'Cochez des ingrédients pour voir les cocktails réalisables.';
+  $('#igsug').textContent=IGSEL.size&&top.length?'Pour en débloquer plus : '+top.map(([n,k])=>n+' (+'+k+')').join(' · '):'';
+  $('#igok').textContent=IGSEL.size?'Utiliser ces '+ok.length+' cocktails':'Valider';$('#igok').disabled=!IGSEL.size||!ok.length};
+ const openIg=cb=>{igCb=cb;$('#igq').value='';igDraw();$('#ig').showModal()};
+ $('#igq').oninput=igDraw;$('#igl').onchange=e=>{const c=e.target.closest('input');if(!c)return;c.checked?IGSEL.add(c.dataset.n):IGSEL.delete(c.dataset.n);igSave();igDraw()};
+ $('#igs').onclick=()=>{IG.filter(i=>i.in_stock&&!i.optional).forEach(i=>IGSEL.add(igKey(i.name)));igSave();igDraw()};$('#igc').onclick=()=>{IGSEL.clear();igSave();igDraw()};
+ $('#igx').onclick=$('#igcl').onclick=()=>$('#ig').close();$('#ig').addEventListener('click',e=>{if(e.target===$('#ig'))$('#ig').close()});$('#igok').onclick=()=>{const l=igOk().map(c=>c.n);$('#ig').close();if(igCb)igCb(l)};
+ $('#sing').onclick=()=>{const name=($('#soireeName').value||'').trim();if(!name){alert('Saisissez d’abord le nom de la soirée.');$('#soireeName').focus();return}
+  openIg(async list=>{let slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'soiree';
+   if((s.data||[]).some(x=>x.slug===slug))slug+='-'+Math.random().toString(36).slice(2,5);
+   const r=await sb.from('soirees').insert({slug,name,code:'',cocktails:list,indispos:[],orders_open:true});if(r.error){alert(r.error.message);return}SOP[slug]=true;soirees()})};
  $('#sa').onclick=async()=>{const name=($('#soireeName').value||'').trim();if(!name){alert('Saisis un nom pour la soirée.');$('#soireeName').focus();return}let slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'soiree';
   if((s.data||[]).some(x=>x.slug===slug))slug+='-'+Math.random().toString(36).slice(2,5);
   const r=await sb.from('soirees').insert({slug,name,code:'',cocktails:[],indispos:[],orders_open:true});if(r.error){alert(r.error.message);return}SOP[slug]=true;soirees()};
@@ -321,6 +345,7 @@ async function soirees(){window.SOP=window.SOP||{};
   q('.vm').onclick=()=>{only=!only;draw()};
   q('.ca').onclick=()=>{shown().forEach(x=>S.sel.add(x.n));draw()};
   q('.cn').onclick=()=>{shown().forEach(x=>{S.sel.delete(x.n);S.off.delete(x.n)});draw()};
+  q('.sig').onclick=()=>openIg(list=>{S.sel=new Set(list);S.off=new Set([...S.off].filter(v=>S.sel.has(v)));draw()});
   q('.sk').addEventListener('click',e=>{const r=e.target.closest('.srow');if(!r)return;const n=r.dataset.n;
    if(e.target.closest('.sx')){S.off.has(n)?S.off.delete(n):S.off.add(n);draw();return}
    if(e.target.matches('input')){e.target.checked?S.sel.add(n):(S.sel.delete(n),S.off.delete(n));draw()}});
