@@ -429,7 +429,7 @@ function playTheme(t){try{const A=AC=AC||new (window.AudioContext||window.webkit
   ps5:()=>[523,784,1047].forEach((f,i)=>T(f,i*.14,1.1,'sine',.18)),
   tiki:()=>[523,659,784,1047].forEach((f,i)=>T(f,i*.12,.5,'triangle',.3)),
   deco:()=>{T(392,0,.4,'sawtooth',.12);T(523,.18,.6,'sawtooth',.12)},
-  japon:()=>[1,2.76,5.4].forEach((m,i)=>T(220*m,0,2.2/(i+1),'sine',.3/(i+1))),
+  japon:()=>{[587,622,784,831,1047].forEach((f,i)=>T(f,i*.13,.8,'triangle',.17));[1,2.76].forEach((m,i)=>T(293*m,.75,2/(i+1),'sine',.16/(i+1)))},
   ardoise:()=>{T(880,0,.12,'triangle',.4);T(660,.16,.14,'triangle',.4)},
   neon:()=>[523,659,784,1047,1319].forEach((f,i)=>T(f,i*.07,.18,'square',.1)),
   med:()=>[587,740,880].forEach((f,i)=>T(f,i*.1,.5,'triangle',.25)),
