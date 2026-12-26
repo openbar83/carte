@@ -116,6 +116,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .cr{gap:10px}.cr .gr{min-width:0;flex:1}.cr .cst{min-width:0;max-width:40%}.cr .cst .tag{max-width:100%}.cr .mre{flex:none}
 .sgrp .row{display:flex;align-items:center;gap:10px}.sgrp .row .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.sgrp .row .ctl{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;flex:none}.sgrp .row .ctl .sw2{font-size:.8rem;gap:6px}.sgrp .row .ctl .sw2 span{white-space:nowrap}.sgrp .row .ctl .ic{width:34px;height:34px;padding:0}
 .fchip{position:relative;display:inline-block;cursor:pointer}.fchip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.fchip span{display:inline-block;padding:7px 11px;border-radius:999px;border:1px solid var(--line);font-size:.78rem;background:var(--card)}.fchip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a{color:#7A5A1E}header .ttl small,header small{color:#C9D6CE!important;opacity:1}
+@media (prefers-color-scheme:dark){a{color:var(--acc)}.oc .ago.wok,.oc .tk.me{color:#6FDDB0}.oc .ago.wmid{color:#F0C060}.oc .ago.wbad,.sgrp .bad{color:#FF9B8C}.stf b{background:#D9473A}}
 </style></head><body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
@@ -335,11 +337,11 @@ async function soirees(){window.SOP=window.SOP||{};
  const uniq=k=>[...new Set(K.flatMap(x=>x[k]||[]))].sort((a,b)=>a.localeCompare(b,'fr')),opts=(l,t)=>'<option value="">'+t+'</option>'+l.map(v=>'<option>'+esc(v)+'</option>').join('');
  const ST={};
  $('#v').innerHTML='<div class="cd"><h2 style="margin-top:0">Nouvelle soirée</h2><div class="row2a"><input id="soireeName" maxlength="40" placeholder="Nom (ex. Chez Marie)"><button type="button" id="sa">Créer</button></div><p style="margin:10px 0 0"><button type="button" id="sing">Créer d’après les ingrédients disponibles…</button></p></div>'
- +((s.data||[]).map(x=>{ST[x.slug]={sel:new Set(x.cocktails||[]),off:new Set(x.indispos||[])};return '<details class="cd sec" data-sl="'+esc(x.slug)+'"'+(SOP[x.slug]?' open':'')+'><summary><span>'+esc(x.name)+'</span><small class="cnt"></small></summary>'
+ +((s.data||[]).map(x=>{ST[x.slug]={sel:new Set(x.cocktails||[]),off:new Set(x.indispos||[])};return '<details class="cd sec" data-sl="'+esc(x.slug)+'"'+(SOP[x.slug]?' open':'')+'><summary><span>'+esc(x.name)+'</span><small class="scnt"></small></summary>'
  +'<label>Code de la soirée (vide = aucun)<input class="sc" value="'+esc(x.code||'')+'"></label>'
  +'<label>Présentation de la carte<select class="sly">'+[['','Par défaut'],['list','Liste'],['grid','Grille visuelle'],['compact','Compacte']].map(([k,l])=>'<option value="'+k+'"'+((x.layout||'')===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
  +'<label class="ck"><input type="checkbox" class="so"'+(x.orders_open?' checked':'')+'> Commandes ouvertes</label>'
- +'<p class="pl">Cocktails de la soirée <b class="cnt2"></b></p>'
+ +'<p class="pl">Cocktails de la soirée <b class="scnt2"></b></p>'
  +'<input class="fq" type="search" placeholder="Rechercher un cocktail ou un ingrédient…">'
  +'<div class="sf"><select class="ff">'+opts(uniq('fam'),'Famille')+'</select><select class="fa">'+opts(uniq('alc'),'Alcool')+'</select><select class="ft">'+opts(uniq('thm'),'Saveur')+'</select></div>'
  +'<div class="sg"><button type="button" class="vm">Sélectionnés</button><button type="button" class="ca">Cocher les affichés</button><button type="button" class="cn">Décocher les affichés</button><button type="button" class="sig">D’après les ingrédients…</button></div>'
@@ -372,7 +374,7 @@ async function soirees(){window.SOP=window.SOP||{};
  $('#v').querySelectorAll('details.sec').forEach(d=>{const sl=d.dataset.sl,S=ST[sl],q=x=>d.querySelector(x);let only=false;
   const shown=()=>{const t=q('.fq').value.trim().toLowerCase(),f=q('.ff').value,a=q('.fa').value,h=q('.ft').value;
    return K.filter(x=>(!t||x.n.toLowerCase().includes(t))&&(!f||(x.fam||[]).includes(f))&&(!a||(x.alc||[]).includes(a))&&(!h||(x.thm||[]).includes(h))&&(!only||S.sel.has(x.n)))};
-  const cnt=()=>{const n=S.sel.size,o=[...S.off].filter(v=>S.sel.has(v)).length;q('.cnt').textContent=n+' cocktail(s)'+(o?' · '+o+' indispo':'');q('.cnt2').textContent='· '+n+' sélectionné(s)';q('.vm').classList.toggle('on',only)};
+  const cnt=()=>{const n=S.sel.size,o=[...S.off].filter(v=>S.sel.has(v)).length;q('.scnt').textContent=n+' cocktail(s)'+(o?' · '+o+' indispo':'');q('.scnt2').textContent='· '+n+' sélectionné(s)';q('.vm').classList.toggle('on',only)};
   const draw=()=>{const L=shown();q('.sk').innerHTML=L.map(x=>{const on=S.sel.has(x.n),off=S.off.has(x.n);return '<div class="srow'+(on?' on':'')+'" data-n="'+esc(x.n)+'"><label class="ck"><input type="checkbox"'+(on?' checked':'')+'> <span>'+esc(x.n)+'</span></label>'+(on?'<button type="button" class="sx'+(off?' bad':'')+'">'+(off?'Indisponible':'Dispo')+'</button>':'<small>'+esc((x.alc||[]).join(', '))+'</small>')+'</div>'}).join('')||'<p class="mute">Aucun cocktail ne correspond.</p>';cnt()};
   draw();
   ['.fq','.ff','.fa','.ft'].forEach(k=>q(k).addEventListener('input',draw));
