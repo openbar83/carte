@@ -118,10 +118,36 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .fchip{position:relative;display:inline-block;cursor:pointer}.fchip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.fchip span{display:inline-block;padding:7px 11px;border-radius:999px;border:1px solid var(--line);font-size:.78rem;background:var(--card)}.fchip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 a{color:#7A5A1E}header .ttl small,header small{color:#C9D6CE!important;opacity:1}
 @media (prefers-color-scheme:dark){a{color:var(--acc)}.oc .ago.wok,.oc .tk.me{color:#6FDDB0}.oc .ago.wmid{color:#F0C060}.oc .ago.wbad,.sgrp .bad{color:#FF9B8C}.stf b{background:#D9473A}}
+/* v5 */
+:root{--nav:calc(66px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--nav)}
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;justify-content:center;gap:0;background:var(--card);border-top:1px solid var(--line);border-bottom:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab{position:relative;flex:1;max-width:120px;min-width:0;border-radius:12px}.tab.on{background:var(--bg);box-shadow:none}
+.tab b{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.7rem;line-height:18px;padding:0 5px}
+.abar{bottom:calc(var(--nav) + 8px)}main .sbar{bottom:var(--nav)}
+button,input,select,textarea{border-radius:10px;min-height:44px}textarea{min-height:88px}input[type=checkbox]{min-height:0}
+.cd{border-radius:14px;box-shadow:none}h2{font-size:1.05rem}
+.sg button{min-height:38px}
+.cr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;min-height:62px}.cr:hover{background:var(--card);border-color:var(--acc)}
+.cr .gr{min-width:0}.row{min-height:56px}
+.tag{display:inline-block;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--ink);border:1px solid var(--bad);font-weight:600}
+.pli>h2:first-child{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin:0;cursor:pointer}
+.pli>h2:first-child::after{content:"+";color:var(--mute);font-size:1.4rem}.pli.open>h2:first-child::after{content:"−"}
+.pli:not(.open)>:not(h2){display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 12px);transform:translateX(-50%);z-index:99;max-width:90vw;width:max-content;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}#toast.bad{background:var(--bad);color:#fff}
+dialog.ask{width:min(360px,90vw);border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card);color:var(--ink)}
+dialog.ask::backdrop{background:rgba(0,0,0,.55)}dialog.ask p{margin:0 0 16px;white-space:pre-line}dialog.ask form{display:flex;gap:8px;justify-content:flex-end}
+button.dg{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
 </style></head><body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
-const sb=supabase.createClient('https://kqqewfaukujbygeshuxc.supabase.co','sb_publishable_pTnQgU9AXK13Y2NxVr_t7A_kmySRL_m');
+const sb=supabase.createClient('https://kqqewfaukujbygeshuxc.supabase.co','sb_publishable_pTnQgU9AXK13Y2NxVr_t7A_kmySRL_m',{global:{fetch:async(u,o={})=>{const m=(o.method||'GET').toUpperCase(),w=m!=='GET'&&m!=='HEAD'&&/\/rest\/v1\/(?!rpc)|\/storage\/v1\/object\/(?!list)/.test(String(u));let r;try{r=await fetch(u,o)}catch(e){if(w)toast('Pas de connexion : rien n’est enregistré.',1);throw e}if(w)toast(r.ok?(m==='DELETE'?'Supprimé':'Enregistré'):'Échec de l’enregistrement',!r.ok);return r}}});
+let tt;function toast(t,bad){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status')}(document.querySelector('dialog[open]')||document.body).appendChild(e);e.textContent=t;e.className=bad?'on bad':'on';clearTimeout(tt);tt=setTimeout(()=>e.className='',bad?5000:2200)}
+function ask(t){return new Promise(ok=>{const d=document.createElement('dialog');d.className='ask';d.innerHTML='<p></p><form method="dialog"><button value="n">Annuler</button><button value="o" class="'+(/supprim|vider/i.test(t)?'dg':'p')+'">'+(/supprim/i.test(t)?'Supprimer':'Confirmer')+'</button></form>';d.querySelector('p').textContent=t;d.onclose=()=>{ok(d.returnValue==='o');d.remove()};document.body.appendChild(d);d.showModal()})}
+const OUV=new Set();
+function plier(){if(typeof tab==='undefined'||tab!=='reglages')return;document.querySelectorAll('#v .cd:not(.pli)>h2:first-child').forEach(h=>{const c=h.parentElement,k=h.textContent;c.classList.add('pli');c.classList.toggle('open',OUV.has(k));h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',OUV.has(k));h.onclick=()=>{const o=c.classList.toggle('open');o?OUV.add(k):OUV.delete(k);h.setAttribute('aria-expanded',o)};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}}})}
+new MutationObserver(plier).observe(document.documentElement,{childList:true,subtree:true});
 const _from=sb.from.bind(sb),TC={};
 sb.from=t=>{const q=_from(t);['insert','update','delete','upsert'].forEach(m=>{const f=q[m];if(!f)return;q[m]=function(...x){for(const k in TC)delete TC[k];return f.apply(q,x)}});return q};
 async function tbl(n){const e=TC[n];if(e&&Date.now()-e.t<45000)return e.r;const r=await sb.from(n).select('*').order(n==='ingredients'?'name':'n');if(!r.error)TC[n]={t:Date.now(),r};return r}
@@ -171,7 +197,7 @@ let BD=[],ALLB=[];
 const lum=x=>{const n=parseInt(x.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
 const pillH=b=>'<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:'+esc(b.c)+';color:'+(lum(b.c)>.6?'#13261E':'#fff')+'">'+esc(b.t)+'</span>';
 const sameB=(x,y)=>x.t===y.t&&x.c===y.c;
-function bdAdd(b){const i=BD.findIndex(x=>x.t===b.t);if(i>=0)BD[i]=b;else if(BD.length>=3){alert('3 encarts maximum par cocktail.');return}else BD.push(b);bdDraw()}
+function bdAdd(b){const i=BD.findIndex(x=>x.t===b.t);if(i>=0)BD[i]=b;else if(BD.length>=3){toast('3 encarts maximum par cocktail.');return}else BD.push(b);bdDraw()}
 function bdDraw(){const all=[...ALLB,...BD.filter(b=>!ALLB.some(y=>sameB(y,b)))];
  $('#bdc').innerHTML=all.map((b,i)=>{const s=BD.some(y=>sameB(y,b));return '<button type="button" class="chip'+(s?' on':'')+'" data-i="'+i+'">'+pillH(b)+(s?' ×':'')+'</button>'}).join('');
  $('#bdc').querySelectorAll('.chip').forEach(el=>el.onclick=()=>{const b=all[+el.dataset.i],i=BD.findIndex(y=>sameB(y,b));if(i>=0){BD.splice(i,1);bdDraw()}else bdAdd(b)})}
@@ -207,8 +233,10 @@ const NAV={bar:['Bar','M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4',[['cmd
 const SUB={bar:'cmd',carte:'cocktails',invites:'avis',reglages:'general'};
 const VIEW={cmd:()=>bar(),stock:()=>stock(),soirees:()=>soirees(),bilan:()=>bilan(),cocktails:()=>cocktails(),listes:()=>listes(),avis:()=>avis(),likes:()=>likes(),general:()=>reglGeneral(),sons:()=>reglSons(),notifs:()=>reglNotifs(),images:()=>reglImages(),sauv:()=>reglSauv()};
 function go(t,s){tab=t;if(s)SUB[t]=s;shell()}
-function shell(){clearInterval(barT);
- app.innerHTML='<header class="top"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9zM12 13v7M8 20h8"/></svg></span><div class="ttl"><b>Carte des cocktails</b><small>Administration · v4 (27 déc.)</small></div><button class="ghost" id="o">Déconnexion</button></header><nav class="tabs">'+Object.entries(NAV).map(([k,[l,d]])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+l+'</button>').join('')+'</nav><main class="wrap"><div class="sg" id="sn"></div><div id="v"></div></main>';
+async function pastille(){const t=document.querySelector('.tab[data-t=bar]');if(!t)return;const r=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','new');if(r.error||!t.isConnected)return;t.querySelector('b')?.remove();if(r.count)t.insertAdjacentHTML('beforeend','<b>'+r.count+'</b>')}
+setInterval(pastille,15000);
+function shell(){clearInterval(barT);setTimeout(pastille,0);
+ app.innerHTML='<header class="top"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9zM12 13v7M8 20h8"/></svg></span><div class="ttl"><b>Carte des cocktails</b><small>Administration · v6 (28 déc.)</small></div><button class="ghost" id="o">Déconnexion</button></header><nav class="tabs">'+Object.entries(NAV).map(([k,[l,d]])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+l+'</button>').join('')+'</nav><main class="wrap"><div class="sg" id="sn"></div><div id="v"></div></main>';
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));$('#o').onclick=out;
  $('#sn').innerHTML=NAV[tab][2].map(([k,l])=>'<button data-sub="'+k+'" class="'+(SUB[tab]===k?'on':'')+'">'+l+'</button>').join('');
  $('#sn').querySelectorAll('button').forEach(b=>b.onclick=()=>{SUB[tab]=b.dataset.sub;shell()});
@@ -226,8 +254,8 @@ function cocktailList(data,ings){const L=data||[];const OUT=new Set((ings||[]).f
    d.innerHTML='<h3>'+esc(c.n)+'</h3><div class="qal"><button data-a="off">'+(c.off?'Remettre sur la carte':'Retirer de la carte')+'</button><button data-a="new">'+(nw?'Retirer l’encart « Nouveau »':'Marquer « Nouveau »')+'</button><button data-a="edit">Modifier la fiche</button><button data-a="dup">Dupliquer</button><button data-a="x" class="ghost">Fermer</button></div>';d.showModal();
    d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const k=b.dataset.a;if(k==='x'){d.close();return}
     if(k==='edit'){d.close();cocktails(c.n);return}if(k==='dup'){d.close();cocktails('','new',Object.assign({},c,{n:c.n+' (copie)'}));return}
-    let upd;if(k==='off')upd={off:!c.off};else{let bd=[...(c.badges||[])];if(nw)bd=bd.filter(x=>x.t!=='Nouveau');else{if(bd.length>=3){alert('3 encarts maximum par cocktail.');return}bd.push({t:'Nouveau',c:'#2E7D5B'})}upd={badges:bd}}
-    const r=await sb.from('cocktails').update(upd).eq('n',c.n);if(r.error){alert(r.error.message);return}Object.assign(c,upd);d.close();draw()})};
+    let upd;if(k==='off')upd={off:!c.off};else{let bd=[...(c.badges||[])];if(nw)bd=bd.filter(x=>x.t!=='Nouveau');else{if(bd.length>=3){toast('3 encarts maximum par cocktail.');return}bd.push({t:'Nouveau',c:'#2E7D5B'})}upd={badges:bd}}
+    const r=await sb.from('cocktails').update(upd).eq('n',c.n);if(r.error){toast(r.error.message);return}Object.assign(c,upd);d.close();draw()})};
   $('#cls').querySelectorAll('.mre').forEach(b=>b.onclick=e=>{e.stopPropagation();qaOpen(b.dataset.q)});
   $('#cls').querySelectorAll('.cr').forEach(el=>el.onclick=()=>{const n=el.dataset.n;if(selM){sel.has(n)?sel.delete(n):sel.add(n);draw();ab()}else cocktails(n)})};
  $('#cq').oninput=draw;$('#cn').onclick=()=>cocktails('','new');document.querySelectorAll('.stf [data-f]').forEach(b=>b.onclick=()=>{CFL=b.dataset.f;draw()});
@@ -237,7 +265,7 @@ function cocktailList(data,ings){const L=data||[];const OUT=new Set((ings||[]).f
 function batchDlg(kind,names,L){let d=$('#bdlg');if(!d){d=document.createElement('dialog');d.id='bdlg';document.body.append(d)}
  const fams=[...new Set(L.flatMap(c=>c.fam||[]))].sort((x,y)=>x.localeCompare(y,'fr'));
  const combos=[];L.forEach(c=>(c.badges||[]).forEach(b=>{if(!combos.some(y=>sameB(y,b)))combos.push(b)}));if(!combos.some(y=>y.t==='Nouveau'))combos.unshift({t:'Nouveau',c:'#2E7D5B'});
- const fin=async p=>{const r=await p;d.close();if(r&&r.error)alert(r.error.message);cocktails()};
+ const fin=async p=>{const r=await p;d.close();if(r&&r.error)toast(r.error.message);cocktails()};
  const head='<h2 style="margin-top:0">'+names.length+' cocktail'+(names.length>1?'s':'')+'</h2>',foot='<p><button class="p" id="bok">Appliquer</button> <button id="bno">Annuler</button></p>';
  if(kind==='fam'){d.innerHTML=head+'<label>Définir la famille<select id="bv">'+fams.map(f=>'<option>'+esc(f)+'</option>').join('')+'<option value="__new">Nouvelle famille…</option></select></label><input id="bn" placeholder="Nom de la famille" hidden>'+foot;
   $('#bv').onchange=()=>{$('#bn').hidden=$('#bv').value!=='__new'};
@@ -248,7 +276,7 @@ function batchDlg(kind,names,L){let d=$('#bdlg');if(!d){d=document.createElement
   $('#bok').onclick=()=>fin(sb.from('cocktails').update({strength:$('#bv').value?+$('#bv').value:null}).in('n',names))}
  else if(kind==='badge'){d.innerHTML=head+'<label>Encart<select id="bv">'+combos.map((b,i)=>'<option value="'+i+'">'+esc(b.t)+'</option>').join('')+'</select></label><div class="sg" id="bm"><button data-m="add" class="on">Ajouter</button><button data-m="del">Retirer</button></div>'+foot;
   let mode='add';d.querySelectorAll('#bm button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;d.querySelectorAll('#bm button').forEach(x=>x.classList.toggle('on',x===b))});
-  $('#bok').onclick=async()=>{const b=combos[+$('#bv').value],skip=[];for(const n of names){const cur=(L.find(x=>x.n===n).badges)||[];let nb;if(mode==='add'){if(cur.some(y=>y.t===b.t))continue;if(cur.length>=3){skip.push(n);continue}nb=[...cur,b]}else nb=cur.filter(y=>y.t!==b.t);const r=await sb.from('cocktails').update({badges:nb}).eq('n',n);if(r.error){alert(r.error.message);break}}d.close();if(skip.length)alert('Déjà 3 encarts sur : '+skip.join(', '));cocktails()}}
+  $('#bok').onclick=async()=>{const b=combos[+$('#bv').value],skip=[];for(const n of names){const cur=(L.find(x=>x.n===n).badges)||[];let nb;if(mode==='add'){if(cur.some(y=>y.t===b.t))continue;if(cur.length>=3){skip.push(n);continue}nb=[...cur,b]}else nb=cur.filter(y=>y.t!==b.t);const r=await sb.from('cocktails').update({badges:nb}).eq('n',n);if(r.error){toast(r.error.message);break}}d.close();if(skip.length)toast('Déjà 3 encarts sur : '+skip.join(', '));cocktails()}}
  else{d.innerHTML=head+'<p>Supprimer définitivement ces cocktails ?</p><p><button class="p" id="bok" style="background:var(--bad);border-color:var(--bad)">Supprimer</button> <button id="bno">Annuler</button></p>';
   $('#bok').onclick=()=>fin(sb.from('cocktails').delete().in('n',names))}
  $('#bno').onclick=()=>d.close();d.showModal()}
@@ -300,14 +328,14 @@ async function cocktails(sel='',mode='',tpl=null){const {data}=await tbl('cockta
   if(!r.error&&sel&&sel!==o.n)await sb.from('cocktails').delete().eq('n',sel);
   if(!r.error&&o.ing.length)r=await sb.from('ingredients').upsert(o.ing.map(name=>({name})),{onConflict:'name',ignoreDuplicates:true});
   $('#m').textContent=r.error?'Erreur : '+r.error.message:'Enregistré.'}
- $('#dl').onclick=async()=>{if(!sel||!confirm('Supprimer '+sel+' ?'))return;const r=await sb.from('cocktails').delete().eq('n',sel);if(r.error)$('#m').textContent=r.error.message;else cocktails()}}
+ $('#dl').onclick=async()=>{if(!sel||!await ask('Supprimer '+sel+' ?'))return;const r=await sb.from('cocktails').delete().eq('n',sel);if(r.error)$('#m').textContent=r.error.message;else cocktails()}}
 const STCAT=[['Rhum & cachaça',/^(rhum|cachaca)/],['Whisky',/^(whisky|rye|scotch|bourbon)/],['Gin, vodka & tequila',/^(gin|vodka|tequila)\b/],['Apéritifs & vermouths',/^(aperol|campari|cap corse|picon|suze|pastis|ricard|lillet|dry vermouth|sweet vermouth|martini)/],['Liqueurs & digestifs',/^(amaretto|creme de violette|curacao|triple sec|liqueur|limoncello|marasquin|midori|malibu|chartreuse|elixir|jagermeister)/],['Vins, bulles & bières',/^(prosecco|lambrusco|cidre|biere)/],['Jus & purées',/^(jus|puree)/],['Sirops',/^sirop/],['Sodas & mixers',/^(cola|eau gazeuse|ginger|limonade|tonic|boisson)/],['Frais, épicerie & déco',/./]];
 const catOf=n=>{const k=nk(n);return STCAT.find(c=>c[1].test(k))[0]};
 async function stock(){const {data}=await tbl('ingredients');window.SGO=window.SGO||{};let flt='all';
  const opt=(data||[]).map(i=>'<option>'+esc(i.name)+'</option>').join('');
  $('#v').innerHTML='<div class="cd"><div class="tb"><input id="q" type="search" placeholder="Rechercher un ingrédient"><button id="rs" title="Remet tous les ingrédients en stock">Tout remettre en stock</button></div><div class="sg" id="sg"><button data-f="all" class="on">Tous</button><button data-f="out">Épuisés</button><button data-f="in">En stock</button><button data-f="opt">Facultatifs</button></div><p class="mute" id="sc"></p><div id="oos" class="oos"></div><p class="mute" style="font-size:.8rem;margin:10px 0 0">Interrupteur vert = en stock · « Fac. » = ingrédient facultatif (ignoré pour la disponibilité).</p></div><div id="l"></div><details class="cd"><summary>Fusionner ou renommer un ingrédient</summary><label>Remplacer<select id="fo">'+opt+'</select></label><label>Par (nouveau nom ou ingrédient existant)<input id="fn" list="dl"></label><datalist id="dl">'+opt+'</datalist><button class="p" id="fg">Fusionner</button><p class="msg" id="fm"></p></details>';
- $('#fg').onclick=async()=>{const o=$('#fo').value;let n=nm($('#fn').value);const k=(data||[]).find(i=>nk(i.name)===nk(n));if(k)n=k.name;if(!n||n===o)return;if(!confirm('Remplacer « '+o+' » par « '+n+' » dans tous les cocktails ?'))return;const e=await fuse(o,n);if(e)$('#fm').textContent='Erreur : '+e;else stock()};
- $('#rs').onclick=async()=>{if(!confirm('Remettre tous les ingrédients en stock ?'))return;const r=await sb.from('ingredients').update({in_stock:true}).eq('in_stock',false);if(r.error)alert(r.error.message);else stock()};
+ $('#fg').onclick=async()=>{const o=$('#fo').value;let n=nm($('#fn').value);const k=(data||[]).find(i=>nk(i.name)===nk(n));if(k)n=k.name;if(!n||n===o)return;if(!await ask('Remplacer « '+o+' » par « '+n+' » dans tous les cocktails ?'))return;const e=await fuse(o,n);if(e)$('#fm').textContent='Erreur : '+e;else stock()};
+ $('#rs').onclick=async()=>{if(!await ask('Remettre tous les ingrédients en stock ?'))return;const r=await sb.from('ingredients').update({in_stock:true}).eq('in_stock',false);if(r.error)toast(r.error.message);else stock()};
  const row=i=>'<div class="row"><span class="nm">'+esc(i.name)+'</span><span class="ctl"><label class="sw2 mini" title="En stock"><input type="checkbox" data-k="in_stock" data-n="'+esc(i.name)+'"'+(i.in_stock?' checked':'')+' aria-label="En stock"><i></i></label><label class="fchip" title="Facultatif : ignoré pour la disponibilité"><input type="checkbox" data-k="optional" data-n="'+esc(i.name)+'"'+(i.optional?' checked':'')+'><span>Fac.</span></label><button type="button" class="ic" data-del="'+esc(i.name)+'" aria-label="Supprimer">✕</button></span></div>';
  const draw=()=>{const f=nk($('#q').value),all=data||[],r=all.filter(i=>nk(i.name).includes(f)&&(flt==='all'||(flt==='out'&&!i.in_stock)||(flt==='in'&&i.in_stock)||(flt==='opt'&&i.optional))),outs=all.filter(i=>!i.in_stock);
   $('#sc').textContent=r.length+' ingrédient'+(r.length>1?'s':'')+' · '+outs.length+' épuisé(s)';
@@ -317,10 +345,10 @@ async function stock(){const {data}=await tbl('ingredients');window.SGO=window.S
   $('#l').innerHTML=STCAT.map(c=>c[0]).filter(c=>grp[c]).map(c=>{const L=grp[c],o=L.filter(i=>!i.in_stock).length,open=searching||(SGO[c]!==undefined?SGO[c]:o>0);
    return '<details class="cd sgrp" data-c="'+esc(c)+'"'+(open?' open':'')+'><summary><span>'+esc(c)+'</span><small>'+L.length+(o?' · <b class="bad">'+o+' épuisé'+(o>1?'s':'')+'</b>':'')+'</small>'+(o?'<button type="button" class="gz" data-all="'+esc(c)+'">Tout en stock</button>':'')+'</summary>'+L.map(row).join('')+'</details>'}).join('')||'<div class="cd"><p class="mute">Aucun résultat.</p></div>';
   $('#l').querySelectorAll('details.sgrp').forEach(d=>d.addEventListener('toggle',()=>{if(!searching)SGO[d.dataset.c]=d.open}));
-  $('#l').querySelectorAll('[data-all]').forEach(b=>b.onclick=async e=>{e.preventDefault();e.stopPropagation();const names=(grp[b.dataset.all]||[]).filter(i=>!i.in_stock).map(i=>i.name);const r2=await sb.from('ingredients').update({in_stock:true}).in('name',names);if(r2.error){alert(r2.error.message);return}stock()});
-  $('#l').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const o=b.dataset.del;if(!confirm('Supprimer « '+o+' » ? Il sera retiré de tous les cocktails qui l’utilisent.'))return;const e=await editVal('ing',o,null);if(e){alert(e);return}await sb.from('ingredients').delete().eq('name',o);stock()});
-  $('#l').querySelectorAll('input').forEach(b=>b.onchange=async()=>{const r2=await sb.from('ingredients').update({[b.dataset.k]:b.checked}).eq('name',b.dataset.n);if(r2.error){alert(r2.error.message);b.checked=!b.checked}else{data.find(i=>i.name===b.dataset.n)[b.dataset.k]=b.checked;draw()}});
-  $('#oos').querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const r2=await sb.from('ingredients').update({in_stock:true}).eq('name',b.dataset.up);if(r2.error){alert(r2.error.message);return}data.find(i=>i.name===b.dataset.up).in_stock=true;draw()})};
+  $('#l').querySelectorAll('[data-all]').forEach(b=>b.onclick=async e=>{e.preventDefault();e.stopPropagation();const names=(grp[b.dataset.all]||[]).filter(i=>!i.in_stock).map(i=>i.name);const r2=await sb.from('ingredients').update({in_stock:true}).in('name',names);if(r2.error){toast(r2.error.message);return}stock()});
+  $('#l').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const o=b.dataset.del;if(!await ask('Supprimer « '+o+' » ? Il sera retiré de tous les cocktails qui l’utilisent.'))return;const e=await editVal('ing',o,null);if(e){toast(e);return}await sb.from('ingredients').delete().eq('name',o);stock()});
+  $('#l').querySelectorAll('input').forEach(b=>b.onchange=async()=>{const r2=await sb.from('ingredients').update({[b.dataset.k]:b.checked}).eq('name',b.dataset.n);if(r2.error){toast(r2.error.message);b.checked=!b.checked}else{data.find(i=>i.name===b.dataset.n)[b.dataset.k]=b.checked;draw()}});
+  $('#oos').querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const r2=await sb.from('ingredients').update({in_stock:true}).eq('name',b.dataset.up);if(r2.error){toast(r2.error.message);return}data.find(i=>i.name===b.dataset.up).in_stock=true;draw()})};
  $('#q').oninput=draw;$('#sg').querySelectorAll('button').forEach(b=>b.onclick=()=>{flt=b.dataset.f;$('#sg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()});draw()}
 async function fuse(o,n){
  const {data:cs}=await sb.from('cocktails').select('n,ing').contains('ing',[o]);
@@ -364,13 +392,13 @@ async function soirees(){window.SOP=window.SOP||{};
  $('#igq').oninput=igDraw;$('#igl').onchange=e=>{const c=e.target.closest('input');if(!c)return;c.checked?IGSEL.add(c.dataset.n):IGSEL.delete(c.dataset.n);igSave();igDraw()};
  $('#igs').onclick=()=>{IG.filter(i=>i.in_stock&&!i.optional).forEach(i=>IGSEL.add(igKey(i.name)));igSave();igDraw()};$('#igc').onclick=()=>{IGSEL.clear();igSave();igDraw()};
  $('#igx').onclick=$('#igcl').onclick=()=>$('#ig').close();$('#ig').addEventListener('click',e=>{if(e.target===$('#ig'))$('#ig').close()});$('#igok').onclick=()=>{const l=igOk().map(c=>c.n);$('#ig').close();if(igCb)igCb(l)};
- $('#sing').onclick=()=>{const name=($('#soireeName').value||'').trim();if(!name){alert('Saisissez d’abord le nom de la soirée.');$('#soireeName').focus();return}
+ $('#sing').onclick=()=>{const name=($('#soireeName').value||'').trim();if(!name){toast('Saisissez d’abord le nom de la soirée.');$('#soireeName').focus();return}
   openIg(async list=>{let slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'soiree';
    if((s.data||[]).some(x=>x.slug===slug))slug+='-'+Math.random().toString(36).slice(2,5);
-   const sl=slug+'-'+Math.random().toString(36).slice(2,6),r=await sb.from('soirees').insert({slug:sl,name,code:'',cocktails:list,indispos:[],orders_open:true});if(r.error){alert(r.error.message);return}SOP[sl]=true;soirees()})};
- $('#sa').onclick=async()=>{const name=($('#soireeName').value||'').trim();if(!name){alert('Saisis un nom pour la soirée.');$('#soireeName').focus();return}let slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'soiree';
+   const sl=slug+'-'+Math.random().toString(36).slice(2,6),r=await sb.from('soirees').insert({slug:sl,name,code:'',cocktails:list,indispos:[],orders_open:true});if(r.error){toast(r.error.message);return}SOP[sl]=true;soirees()})};
+ $('#sa').onclick=async()=>{const name=($('#soireeName').value||'').trim();if(!name){toast('Saisis un nom pour la soirée.');$('#soireeName').focus();return}let slug=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'soiree';
   if((s.data||[]).some(x=>x.slug===slug))slug+='-'+Math.random().toString(36).slice(2,5);
-  const sl=slug+'-'+Math.random().toString(36).slice(2,6),r=await sb.from('soirees').insert({slug:sl,name,code:'',cocktails:[],indispos:[],orders_open:true});if(r.error){alert(r.error.message);return}SOP[sl]=true;soirees()};
+  const sl=slug+'-'+Math.random().toString(36).slice(2,6),r=await sb.from('soirees').insert({slug:sl,name,code:'',cocktails:[],indispos:[],orders_open:true});if(r.error){toast(r.error.message);return}SOP[sl]=true;soirees()};
  $('#v').querySelectorAll('details.sec').forEach(d=>{const sl=d.dataset.sl,S=ST[sl],q=x=>d.querySelector(x);let only=false;
   const shown=()=>{const t=q('.fq').value.trim().toLowerCase(),f=q('.ff').value,a=q('.fa').value,h=q('.ft').value;
    return K.filter(x=>(!t||x.n.toLowerCase().includes(t))&&(!f||(x.fam||[]).includes(f))&&(!a||(x.alc||[]).includes(a))&&(!h||(x.thm||[]).includes(h))&&(!only||S.sel.has(x.n)))};
@@ -387,8 +415,8 @@ async function soirees(){window.SOP=window.SOP||{};
    if(e.target.matches('input')){e.target.checked?S.sel.add(n):(S.sel.delete(n),S.off.delete(n));draw()}});
   d.addEventListener('toggle',()=>{SOP[sl]=d.open});
   q('.scp').onclick=async()=>{const i=q('.sl');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}q('.scp').textContent='Lien copié ✓'};
-  q('.ssv').onclick=async()=>{const r=await sb.from('soirees').update({code:q('.sc').value.trim(),layout:q('.sly').value,orders_open:q('.so').checked,cocktails:[...S.sel],indispos:[...S.off].filter(v=>S.sel.has(v))}).eq('slug',sl);if(r.error){alert(r.error.message);return}SOP[sl]=true;soirees()};
-  q('.sdl').onclick=async()=>{if(!confirm('Supprimer cette soirée ? Son lien ne fonctionnera plus.'))return;const r=await sb.from('soirees').delete().eq('slug',sl);if(r.error){alert(r.error.message);return}delete SOP[sl];soirees()}})}
+  q('.ssv').onclick=async()=>{const r=await sb.from('soirees').update({code:q('.sc').value.trim(),layout:q('.sly').value,orders_open:q('.so').checked,cocktails:[...S.sel],indispos:[...S.off].filter(v=>S.sel.has(v))}).eq('slug',sl);if(r.error){toast(r.error.message);return}SOP[sl]=true;soirees()};
+  q('.sdl').onclick=async()=>{if(!await ask('Supprimer cette soirée ? Son lien ne fonctionnera plus.'))return;const r=await sb.from('soirees').delete().eq('slug',sl);if(r.error){toast(r.error.message);return}delete SOP[sl];soirees()}})}
 async function bilan(){window.BP=window.BP||{per:'today',soi:''};
  const so=await sb.from('soirees').select('slug,name').order('name');
  const since={today:()=>{const d=new Date();d.setHours(0,0,0,0);return d},h12:()=>new Date(Date.now()-12*36e5),d7:()=>new Date(Date.now()-7*864e5),d30:()=>new Date(Date.now()-30*864e5),all:()=>null}[BP.per]();
@@ -425,10 +453,10 @@ async function listes(){const {data}=await tbl('cocktails');
  $('#v').querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{window.LOPEN[d.dataset.sec]=d.open}));
  $('#v').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,o=b.dataset.v;let n=null;
   if(b.dataset.a==='r'){n=prompt('Nouveau nom pour « '+o+' » (un nom déjà existant fusionne les deux) :',o);if(!n)return;n=nm(n);const ex=(data||[]).flatMap(c=>c[k]).find(x=>nk(x)===nk(n));if(ex)n=ex;if(n===o)return}
-  else if(!confirm('Supprimer « '+o+' » de tous les cocktails qui l’utilisent ?'))return;
-  const e=await editVal(k,o,n);if(e)alert(e);else listes()});
- $('#v').querySelectorAll('[data-bd]').forEach(b=>b.onclick=async()=>{if(!confirm('Retirer l’encart « '+b.dataset.bd+' » de tous les cocktails ?'))return;const e=await editBd(b.dataset.bd,a=>a.filter(x=>x.t!==b.dataset.bd));if(e)alert(e);else listes()});
- $('#v').querySelectorAll('[data-bc]').forEach(i=>i.onchange=async()=>{const e=await editBd(i.dataset.bc,a=>a.map(x=>x.t===i.dataset.bc?{...x,c:i.value}:x));if(e)alert(e);else listes()});
+  else if(!await ask('Supprimer « '+o+' » de tous les cocktails qui l’utilisent ?'))return;
+  const e=await editVal(k,o,n);if(e)toast(e);else listes()});
+ $('#v').querySelectorAll('[data-bd]').forEach(b=>b.onclick=async()=>{if(!await ask('Retirer l’encart « '+b.dataset.bd+' » de tous les cocktails ?'))return;const e=await editBd(b.dataset.bd,a=>a.filter(x=>x.t!==b.dataset.bd));if(e)toast(e);else listes()});
+ $('#v').querySelectorAll('[data-bc]').forEach(i=>i.onchange=async()=>{const e=await editBd(i.dataset.bc,a=>a.map(x=>x.t===i.dataset.bc?{...x,c:i.value}:x));if(e)toast(e);else listes()});
  $('#v').querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>bdPick(b.dataset.bl,b.dataset.c));
  if($('#nb'))$('#nb').onclick=()=>{const t=nm($('#nt').value);if(t)bdPick(t,$('#nc').value)}}
 async function bdPick(t,c){const {data}=await sb.from('cocktails').select('n,badges').order('n');
@@ -516,7 +544,7 @@ function openRecipe(o,redraw){const d=$('#rc'),c=RC[o.cocktail];
  const rows=c&&c.rec&&c.rec.length?c.rec.map(x=>{const m=x.match(QTY);return '<div class="rl"><b>'+esc(m?m[1]:'')+'</b><span>'+esc(m?m[2]:x)+'</span></div>'}).join(''):'<p>Aucune recette enregistrée pour ce cocktail.</p>';
  d.innerHTML='<h2 style="margin:0 0 4px">'+esc(o.cocktail)+'</h2><p style="margin:0 0 10px">pour <b>'+esc(o.name)+'</b>'+(c&&c.g&&c.g.length?' · Verre : '+esc(c.g.join(', ')):'')+'</p>'+(c&&c.meth?'<p class="mth">'+methIcons(c.meth)+'<span>Méthode : <b>'+esc(c.meth)+'</b></span></p>':'')+rows+'<p style="display:flex;gap:10px;margin:16px 0 0"><button class="p" id="rdy" style="flex:1;padding:14px">Prête ✓</button><button id="rcl">Fermer</button></p>';
  $('#rcl').onclick=()=>d.close();
- $('#rdy').onclick=async()=>{const r=await sb.from('orders').update({status:'ready',updated_at:new Date().toISOString()}).eq('id',o.id);if(r.error)alert(r.error.message);d.close();redraw()};
+ $('#rdy').onclick=async()=>{const r=await sb.from('orders').update({status:'ready',updated_at:new Date().toISOString()}).eq('id',o.id);if(r.error)toast(r.error.message);d.close();redraw()};
  d.showModal()}
 const today=()=>new Date().toISOString().slice(0,10);
 const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -536,7 +564,7 @@ async function bar(){
  +'<details class="cd" id="dly"><summary><b>Cocktail du jour</b></summary><label>Cocktail<select id="dc"><option value="">— Aucun —</option>'+Object.keys(RC).sort((x,y)=>x.localeCompare(y,'fr')).map(n=>'<option'+(g('daily_cocktail')===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label><label>Petit mot (facultatif)<input id="dtx" maxlength="60" placeholder="Le choix du barman" value="'+esc(g('daily_text'))+'"></label><p><button class="p" id="dsv">Enregistrer</button></p><p class="msg" id="dm"></p></details>'
  +'<p class="vd"><button type="button" id="vdb">Vider les commandes terminées</button> <small id="vdm"></small></p><dialog id="rc"></dialog>';
  $('#dly').open=!!g('daily_cocktail');
- $('#vdb').onclick=async()=>{const c=await sb.from('orders').select('id',{count:'exact',head:true}).in('status',['done','cancel']);if(c.error){$('#vdm').textContent=c.error.message;return}const n=c.count||0;if(!n){$('#vdm').textContent='Aucune commande terminée à vider.';return}if(!confirm('Supprimer définitivement '+n+' commande(s) terminée(s) ou annulée(s) ?\nLe bilan de soirée ne les comptera plus.'))return;const r=await sb.from('orders').delete().in('status',['done','cancel']);$('#vdm').textContent=r.error?'Erreur : '+r.error.message:n+' commande(s) supprimée(s).'};
+ $('#vdb').onclick=async()=>{const c=await sb.from('orders').select('id',{count:'exact',head:true}).in('status',['done','cancel']);if(c.error){$('#vdm').textContent=c.error.message;return}const n=c.count||0;if(!n){$('#vdm').textContent='Aucune commande terminée à vider.';return}if(!await ask('Supprimer définitivement '+n+' commande(s) terminée(s) ou annulée(s) ?\nLe bilan de soirée ne les comptera plus.'))return;const r=await sb.from('orders').delete().in('status',['done','cancel']);$('#vdm').textContent=r.error?'Erreur : '+r.error.message:n+' commande(s) supprimée(s).'};
  $('#dsv').onclick=async()=>{let e='';for(const [k,v] of [['daily_cocktail',$('#dc').value],['daily_text',$('#dtx').value.trim()]]){const r=await sb.from('settings').upsert({key:k,value:v});if(r.error)e=r.error.message}$('#dm').textContent=e?'Erreur : '+e+' (as-tu lancé daily.sql ?)':'Enregistré.'};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go==='stock'?go('bar','stock'):go('reglages','general'));
  const ckItems=()=>{const t=today();return [
@@ -553,7 +581,7 @@ async function bar(){
   if(!$('#ck').dataset.init){$('#ck').dataset.init=1;$('#ck').open=n<L.length}};
  const lab=()=>{$('#ol').textContent=$('#oo').checked?'Commandes ouvertes':'Commandes fermées'};lab();ckDraw();
  $('#tst').onclick=()=>{ringNew();lss('ck_sound',today());ckDraw()};$('#svb').onclick=service;
- $('#oo').onchange=async e=>{const r=await sb.from('settings').upsert({key:'orders_open',value:e.target.checked?'1':'0'});if(r.error){alert(r.error.message);e.target.checked=!e.target.checked}lab();ckDraw()};
+ $('#oo').onchange=async e=>{const r=await sb.from('settings').upsert({key:'orders_open',value:e.target.checked?'1':'0'});if(r.error){toast(r.error.message);e.target.checked=!e.target.checked}lab();ckDraw()};
  await board()}
 let BF='all';
 const sndOn=()=>{const e=$('#snd');return !e||e.checked};
@@ -565,7 +593,7 @@ async function service(){clearInterval(barT);
  const g=k=>((st0||[]).find(x=>x.key===k)||{}).value||'';RC={};(cs||[]).forEach(c=>RC[c.n]=c);NEWSND=g('sound_new');if(NEWSND.startsWith('http'))loadBuf(NEWSND);
  app.innerHTML='<div class="svc"><div class="svt"><header class="svh"><button type="button" id="svx">← Quitter</button><label class="sw2 big"><input id="oo" type="checkbox"'+(g('orders_open')==='1'?' checked':'')+'><i></i><span id="ol"></span></label><label class="sw2"><input id="snd" type="checkbox" checked><i></i><span>Sonnerie</span></label></header><nav class="svn" id="svn"></nav></div><div id="bq2"></div><dialog id="rc"></dialog></div>';
  const lab=()=>{$('#ol').textContent=$('#oo').checked?'Commandes ouvertes':'Commandes fermées'};lab();
- $('#oo').onchange=async e=>{const r=await sb.from('settings').upsert({key:'orders_open',value:e.target.checked?'1':'0'});if(r.error){alert(r.error.message);e.target.checked=!e.target.checked}lab()};
+ $('#oo').onchange=async e=>{const r=await sb.from('settings').upsert({key:'orders_open',value:e.target.checked?'1':'0'});if(r.error){toast(r.error.message);e.target.checked=!e.target.checked}lab()};
  $('#svx').onclick=()=>{clearInterval(barT);shell()};
  const upd=()=>{const cols=[...document.querySelectorAll('#bq2 .col')];$('#svn').innerHTML=cols.map((c,i)=>'<button type="button" data-j="'+i+'" class="'+((c.className.match(/st-\w+/)||[''])[0])+'">'+esc(c.querySelector('h2').firstChild.textContent.trim())+' <b>'+c.querySelectorAll('.oc').length+'</b></button>').join('');$('#svn').querySelectorAll('button').forEach(b=>b.onclick=()=>cols[+b.dataset.j].scrollIntoView({behavior:'smooth',block:'start'}))};
  new MutationObserver(upd).observe($('#bq2'),{childList:true});
@@ -594,13 +622,13 @@ async function board(){
   $('#bq2').querySelectorAll('[data-bf]').forEach(b=>b.onclick=()=>{BF=b.dataset.bf;draw()});
   $('#bq2').querySelectorAll('[data-chg]').forEach(b=>b.onclick=e=>{e.preventDefault();const n=(prompt('Ton prénom :',lsg('bar_me')||'')||'').trim().slice(0,20);if(n){lss('bar_me',n);draw()}});
   $('#bq2').querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const s=b.dataset.s,id=b.dataset.i,now=new Date().toISOString();
-   if(s==='cancel'&&!confirm('Annuler cette commande ?'))return;
+   if(s==='cancel'&&!await ask('Annuler cette commande ?'))return;
    let r;
    if(s==='prep'){const me=meName();r=await sb.from('orders').update({status:'prep',taken_by:me,updated_at:now}).eq('id',id).eq('status','new').select();
-    if(!r.error&&!(r.data&&r.data.length)){alert('Cette commande vient d’être prise par quelqu’un d’autre.');await draw();return}}
-   else if(s==='take'){if(!confirm('Reprendre cette commande ?'))return;r=await sb.from('orders').update({taken_by:meName(),updated_at:now}).eq('id',id)}
+    if(!r.error&&!(r.data&&r.data.length)){toast('Cette commande vient d’être prise par quelqu’un d’autre.');await draw();return}}
+   else if(s==='take'){if(!await ask('Reprendre cette commande ?'))return;r=await sb.from('orders').update({taken_by:meName(),updated_at:now}).eq('id',id)}
    else r=await sb.from('orders').update({status:s,updated_at:now}).eq('id',id);
-   if(r.error){alert(r.error.message);return}
+   if(r.error){toast(r.error.message);return}
    await draw();if(s==='prep')openRecipe(L.find(x=>String(x.id)===id)||{},draw)});
   $('#bq2').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRecipe(L.find(x=>String(x.id)===b.dataset.r)||{},draw))};
  seen=null;await draw();clearInterval(barT);barT=setInterval(()=>{if($('#bq2'))draw();else clearInterval(barT)},5000)}
@@ -612,12 +640,12 @@ async function reglSauv(){
  +'<div class="cd">'+((data||[]).map(x=>'<div class="row"><span><b>'+fmt(x.created_at)+'</b> <small>'+(KL[x.kind]||esc(x.kind))+'</small></span><button data-d="'+x.id+'">Télécharger</button></div>').join('')||'<p class="mute">Aucune sauvegarde pour le moment.</p>')+'</div>'
  +'<p class="mute">Le fichier téléchargé contient ton code de soirée et le nom de ton canal de notification : garde-le privé.</p>';
  $('#bk1').onclick=async()=>{$('#bkm').textContent='En cours…';const r=await sb.rpc('backup_now');if(r.error){$('#bkm').textContent='Erreur : '+r.error.message;return}reglSauv()};
- $('#v').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const r=await sb.from('backups').select('data,created_at').eq('id',b.dataset.d).single();if(r.error||!r.data){alert(r.error?r.error.message:'Introuvable');return}
+ $('#v').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const r=await sb.from('backups').select('data,created_at').eq('id',b.dataset.d).single();if(r.error||!r.data){toast(r.error?r.error.message:'Introuvable');return}
   const d=new Date(r.data.created_at),p=n=>String(n).padStart(2,'0'),name='carte-cocktails-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'h'+p(d.getMinutes())+'.json';
   const u=URL.createObjectURL(new Blob([JSON.stringify(r.data.data,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)})}
 async function avis(){const {data}=await sb.from('comments').select('*').order('created_at',{ascending:false}).limit(100);
  $('#v').innerHTML='<div class="cd">'+(data&&data.length?data.map(x=>'<div class="row"><span><b>'+esc(x.pseudo)+'</b> <small>sur '+esc(x.cocktail)+'</small><br>'+esc(x.body)+'</span><button class="ic" data-i="'+x.id+'" aria-label="Supprimer">✕</button></div>').join(''):'<p class="mute">Aucun avis pour le moment.</p>')+'</div>';
- $('#v').querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer cet avis ?'))return;await sb.from('comments').delete().eq('id',b.dataset.i);avis()})}
+ $('#v').querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer cet avis ?'))return;await sb.from('comments').delete().eq('id',b.dataset.i);avis()})}
 const THL=[['','Aucune (chaque invité garde son choix)'],['auto','Bouteille'],['speakeasy','Speakeasy'],['riviera','Riviera'],['rose','Rosé'],['tiki','Tiki exotique'],['deco','Noir et or'],['japon','Japon'],['ardoise','Ardoise de bar'],['neon','Néon 80s'],['med','Méditerranée'],['jardin','Jardin botanique'],['western','Western'],['pirate','Pirate'],['retro','Rétro 70s'],['halloween','Halloween'],['noel','Noël'],['nouvelan','Nouvel An'],['valentin','Saint-Valentin'],['zelda','Zelda'],['gta6','GTA VI'],['sonic','Sonic'],['mario','Mario'],['exp33','Expedition 33'],['p5','Persona 5'],['ff7','Final Fantasy VII'],['pokemon','Pokémon'],['marvel','Marvel'],['spider','Spider-Man'],['iron','Iron Man'],['avengers','Avengers'],['batman','Batman'],['nintendo','Nintendo'],['ps5','PlayStation 5'],['stranger','Stranger Things'],['starwars','Star Wars'],['lotr','Seigneur des anneaux']];
 const opt2=(v,l,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+l+'</option>';
 const gset=(data,k)=>((data||[]).find(x=>x.key===k)||{}).value||'';
@@ -631,7 +659,7 @@ async function maMaison(){const r=await sb.from('settings').select('value').eq('
  const u=location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+encodeURIComponent(r.data.value);document.getElementById('mm')?.remove();
  $('#v').insertAdjacentHTML('afterbegin','<div class="cd" id="mm"><h2>Ma carte à la maison</h2><p class="mute">Ce lien ouvre ta carte perso. Ne le donne pas lors d’un événement.</p><p style="word-break:break-all"><a href="'+u+'" target="_blank">'+u+'</a></p><img alt="QR code" width="160" height="160" src="https://api.qrserver.com/v1/create-qr-code/?size=640x640&margin=16&data='+encodeURIComponent(u)+'"><p><button class="p" id="mmc">Copier le lien</button> <button id="mmn">Changer le lien</button></p><p class="msg" id="mmm"></p></div>');
  $('#mmc').onclick=()=>navigator.clipboard.writeText(u).then(()=>$('#mmm').textContent='Lien copié.',()=>$('#mmm').textContent='Copie impossible : appuie longuement sur le lien.');
- $('#mmn').onclick=async()=>{if(!confirm('L’ancien lien et l’ancien QR ne marcheront plus. Continuer ?'))return;const k=crypto.randomUUID().replace(/-/g,'').slice(0,10),x=await sb.from('settings').upsert({key:'home_key',value:k});if(x.error)$('#mmm').textContent='Erreur : '+x.error.message;else maMaison()}}
+ $('#mmn').onclick=async()=>{if(!await ask('L’ancien lien et l’ancien QR ne marcheront plus. Continuer ?'))return;const k=crypto.randomUUID().replace(/-/g,'').slice(0,10),x=await sb.from('settings').upsert({key:'home_key',value:k});if(x.error)$('#mmm').textContent='Erreur : '+x.error.message;else maMaison()}}
 function cutPixels(p,w,h,tol){
  const wh=(k,t)=>p[k*4+3]<10||(p[k*4]>255-t&&p[k*4+1]>255-t&&p[k*4+2]>255-t);
  const seen=new Uint8Array(w*h),st=[];
