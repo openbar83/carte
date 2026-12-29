@@ -368,7 +368,7 @@ footer .ver{display:block;margin-top:6px;font-size:.72rem;opacity:.55}
 <div class="act" id="act"></div>
 </div></div>
 <main><div id="daily" hidden></div><div class="crumb"><button class="ib" id="back" hidden>← Retour</button><span class="count" id="count"></span></div><div class="grid" id="grid"></div></main>
-<footer>Vos favoris sont enregistrés sur cet appareil.<span class="ver">Version 28 déc. 2026 · v9</span></footer><meta name="app-version" content="20 déc. 2026 · v2">
+<footer>Vos favoris sont enregistrés sur cet appareil.<span class="ver">Version 28 déc. 2026 · v10</span></footer><meta name="app-version" content="20 déc. 2026 · v2">
 <div id="trk" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <dialog id="wz" class="sheet" aria-label="Aide-moi à choisir"></dialog>
@@ -684,10 +684,20 @@ document.getElementById('grid').innerHTML='<div class="empty">Chargement de la c
 <script>
 (()=>{const dlg=document.getElementById('dlg');let cur=-1;
 const voisins=()=>[...new Set([...document.querySelectorAll('[data-i]')].filter(e=>!dlg.contains(e)).map(e=>+e.dataset.i))];
-const aller=p=>{const l=voisins(),k=l.indexOf(cur);if(k>=0&&l.length>1)openC(l[(k+p+l.length)%l.length])};
+let occupe=false;
+const pos=d=>'translateX('+d+'px) rotate('+d/60+'deg)';
+const peut=()=>voisins().length>1&&voisins().includes(cur);
+const fleches=v=>dlg.querySelectorAll('.nav').forEach(e=>e.style.visibility=v?'':'hidden');
+const aller=async(p,de=0)=>{if(occupe||!peut())return;occupe=true;const l=voisins(),n=l[(l.indexOf(cur)+p+l.length)%l.length],calme=matchMedia('(prefers-reduced-motion: reduce)').matches,W=innerWidth;
+try{fleches(false);if(!calme)await dlg.animate([{transform:pos(de),opacity:1},{transform:pos(-p*W),opacity:.3}],{duration:170,easing:'ease-in',fill:'forwards'}).finished;
+dlg.getAnimations().forEach(q=>q.cancel());dlg.style.transform='';openC(n);dlg.scrollTop=0;fleches(false);
+if(!calme)await dlg.animate([{transform:pos(p*W),opacity:.3},{transform:pos(0),opacity:1}],{duration:230,easing:'cubic-bezier(.2,.8,.3,1)'}).finished}finally{dlg.style.transform='';fleches(true);occupe=false}};
 const ouvrir=openC;openC=function(i){ouvrir(i);cur=+i;dlg.querySelectorAll('.nav').forEach(e=>e.remove());const l=voisins();if(l.length<2||!l.includes(cur))return;for(const[p,c,t,n]of[[-1,'g','‹','Cocktail précédent'],[1,'d','›','Cocktail suivant']]){const b=document.createElement('button');b.type='button';b.className='nav '+c;b.textContent=t;b.setAttribute('aria-label',n);b.onclick=()=>aller(p);dlg.appendChild(b)}};
-let x,y;dlg.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
-dlg.addEventListener('touchend',e=>{if(e.target.closest('input,textarea,.nav'))return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))aller(dx<0?1:-1)},{passive:true});
+let x,y,dx=0,sens=null;dlg.style.touchAction='pan-y';
+dlg.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;dx=0;sens=e.target.closest('input,textarea,.nav')?'non':null},{passive:true});
+dlg.addEventListener('touchmove',e=>{if(sens==='non'||occupe)return;const mx=e.touches[0].clientX-x,my=e.touches[0].clientY-y;if(!sens&&Math.hypot(mx,my)>10)sens=Math.abs(mx)>1.5*Math.abs(my)&&peut()?'h':'non';if(sens!=='h')return;e.preventDefault();dx=mx;fleches(false);dlg.style.transform=pos(dx)},{passive:false});
+const fin=ok=>{if(sens!=='h')return;sens=null;if(ok&&Math.abs(dx)>70)aller(dx<0?1:-1,dx);else{dlg.animate([{transform:pos(dx)},{transform:pos(0)}],180);dlg.style.transform='';fleches(true)}};
+dlg.addEventListener('touchend',()=>fin(true));dlg.addEventListener('touchcancel',()=>fin(false));
 const z=()=>document.querySelectorAll('article span,#dlg span').forEach(e=>{if(!e.children.length)e.classList.toggle('zero',e.textContent==='0')});
 new MutationObserver(z).observe(document.body,{childList:true,subtree:true,characterData:true});z()})();
 </script>
